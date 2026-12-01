@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block body %}
+<main id="main" class="auth">
+  <div class="auth__card">
+    <img class="auth__logo logo-light" src="{% static 'img/pledgepoint-edu-logo.svg' %}" alt="PledgePoint Edu" width="185" height="34">
+    <img class="auth__logo logo-dark" src="{% static 'img/pledgepoint-edu-logo-on-dark.svg' %}" alt="PledgePoint Edu" width="185" height="34">
+    {% if messages %}<ul class="flash" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block auth %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

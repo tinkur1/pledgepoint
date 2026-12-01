@@ -1,0 +1,9 @@
+{% extends "auth_base.html" %}
+{% block title %}Accept invitation{% endblock %}
+{% block auth %}
+<div class="auth__panel stack">
+  <h1>Join {{ invite.school }}</h1>
+  <p>{{ invite.invited_by }} invited you as {{ invite.get_role_display|lower }}{% if invite.school_class %} in {{ invite.school_class }}{% endif %}{% if invite.role == "guardian" and invite.student %}, following {{ invite.student }}{% endif %}.</p>
+  <form method="post">{% csrf_token %}<button class="btn btn--primary btn--block" type="submit">Accept invitation</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Add school{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'platformadmin:dashboard' %}">{% icon "chevron-left" %}Schools</a>
+<div class="page-head"><h1>Add a school</h1></div>
+<form class="form panel" method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<div><button class="btn btn--primary" type="submit">Create school and invite admin</button></div></form>
+{% endblock %}

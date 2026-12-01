@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Marks: {{ exam.title }}{% endblock %}
+{% block content_class %} content--wide{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ exam.get_absolute_url }}">{% icon "chevron-left" %}{{ exam.title }}</a>
+<div class="page-head"><div><h1>Marks and areas of improvement</h1><p>Out of {{ out_of }}. {% if exam.results_released %}Released: changes are visible to families straight away.{% else %}Families see nothing until you release.{% endif %}</p></div></div>
+{% if errors %}<div class="form-errors" role="alert">{{ errors|join:" " }}</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th scope="col">Student</th><th scope="col">Mark</th><th scope="col">Absent</th>{% if topics %}<th scope="col">Topics to improve</th>{% endif %}<th scope="col">Comment: areas of improvement</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <th scope="row">{{ r.student }}{% if r.attempt %}<div class="tiny muted">Online: {{ r.attempt.score|floatformat:"-1" }}, handed in {{ r.attempt.submitted_at|date:"D j M H:i" }}{% if r.attempt.is_late %} <strong class="chip chip--amber">late</strong>{% endif %}{% if r.attempt.needs_marking %}, written answers to mark{% endif %}</div>{% endif %}</th>
+        <td><label class="sr-only" for="m{{ r.student.pk }}">Mark for {{ r.student }}</label><input id="m{{ r.student.pk }}" type="number" step="0.5" min="0" max="{{ out_of }}" name="mark_{{ r.student.pk }}" value="{{ r.mark|default_if_none:'' }}"></td>
+        <td><label class="check"><input type="checkbox" name="absent_{{ r.student.pk }}"{% if r.absent %} checked{% endif %}><span class="sr-only">{{ r.student }} absent</span></label></td>
+        {% if topics %}<td><details class="more"><summary>{% if r.topic_ids %}{{ r.topic_ids|length }} chosen{% else %}Choose{% endif %}</summary><div class="stack">{% for t in topics %}<label class="check"><input type="checkbox" name="topics_{{ r.student.pk }}" value="{{ t.pk }}"{% if t.pk in r.topic_ids %} checked{% endif %}><span>{{ t.name }}</span></label>{% endfor %}</div></details></td>{% endif %}
+        <td><label class="sr-only" for="c{{ r.student.pk }}">Comment for {{ r.student }}</label><textarea id="c{{ r.student.pk }}" name="comment_{{ r.student.pk }}" rows="2">{{ r.comment }}</textarea></td>
+      </tr>
+    {% empty %}<tr><td colspan="5">No students in this class.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <div class="btn-row section"><button class="btn btn--primary" type="submit">Save marks</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Approvals{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Approvals</h1><p>Only approve people you can confirm: the student is in your class, the guardian really is family.</p></div></div>
+<section>
+  <div class="section__head"><h2>Students asking to join a class</h2></div>
+  <div class="page"><ul class="lines">
+  {% for e in enrollments %}
+    <li class="line">{% avatar e.student %}
+      <div class="line__body"><span class="line__title">{{ e.student }}</span>
+        <div class="line__meta">{{ e.school_class.name }}{% if e.requested_by and e.requested_by != e.student %}, added by {{ e.requested_by }}{% endif %}, {{ e.created_at|date:"d M H:i" }}</div></div>
+      <form class="btn-row" method="post">{% csrf_token %}<input type="hidden" name="kind" value="enrollment"><input type="hidden" name="pk" value="{{ e.pk }}">
+        <button class="btn btn--small btn--primary" name="decision" value="approve">{% icon "check" %}Approve</button>
+        <button class="btn btn--small" name="decision" value="decline">Decline</button></form>
+    </li>
+  {% empty %}<li class="empty">No students waiting.</li>{% endfor %}
+  </ul></div>
+</section>
+<section class="section">
+  <div class="section__head"><h2>Family members asking to follow a student</h2></div>
+  <div class="page"><ul class="lines">
+  {% for l in links %}
+    <li class="line">{% avatar l.guardian %}
+      <div class="line__body"><span class="line__title">{{ l.guardian }}{% if l.relationship %}, {{ l.relationship }}{% endif %}</span>
+        <div class="line__meta">Wants to follow {{ l.student }}. {{ l.guardian.email }}{% if l.guardian.phone %}, {{ l.guardian.phone }}{% endif %}</div></div>
+      <form class="btn-row" method="post">{% csrf_token %}<input type="hidden" name="kind" value="link"><input type="hidden" name="pk" value="{{ l.pk }}">
+        <button class="btn btn--small btn--primary" name="decision" value="approve">{% icon "check" %}Approve</button>
+        <button class="btn btn--small" name="decision" value="decline">Decline</button></form>
+    </li>
+  {% empty %}<li class="empty">No family requests waiting.</li>{% endfor %}
+  </ul></div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block title %}Join as a student{% endblock %}
+{% block auth %}
+<div class="auth__panel">
+  <a class="crumb" href="{% url 'accounts:join' %}">Back</a>
+  <h1>Join as a student</h1>
+  <p class="muted">Your teacher approves the request before you can see the class.</p>
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+    <button class="btn btn--primary btn--block" type="submit">Send request</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% load static pp %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}PledgePoint Edu{% endblock %} · PledgePoint Edu</title>
+<meta name="theme-color" content="#CC2230">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="preload" href="{% static 'fonts/lexend-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script src="{% static 'js/theme.js' %}"></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% block body %}
+<div class="shell">
+  <aside class="rail" aria-label="Main">
+    <a class="rail__logo" href="{% url 'core:today' %}" aria-label="PledgePoint Edu, Today">
+      <img class="logo-light" src="{% static 'img/pledgepoint-edu-logo.svg' %}" alt="PledgePoint Edu" width="163" height="30">
+      <img class="logo-dark" src="{% static 'img/pledgepoint-edu-logo-on-dark.svg' %}" alt="PledgePoint Edu" width="163" height="30">
+    </a>
+    {% if SCHOOLS|length > 1 %}
+    <form class="school-switch" method="post" action="{% url 'core:switch_school' %}" data-autosubmit>
+      {% csrf_token %}
+      <label for="school-switch">School</label>
+      <select id="school-switch" name="school">
+        {% for s in SCHOOLS %}<option value="{{ s.pk }}"{% if s.pk == SCHOOL.pk %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn btn--small" type="submit">Switch</button></noscript>
+    </form>
+    {% elif SCHOOL %}
+    <div class="school-switch"><span class="small">{{ SCHOOL.name }}</span>{% if SCHOOL.is_sample %}<span class="sample-flag">Sample school</span>{% endif %}</div>
+    {% endif %}
+    <nav class="nav" aria-label="Sections">
+      {% for item in NAV %}
+      <a href="{{ item.url }}"{% if item.key == NAV_ACTIVE %} aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span></a>
+      {% endfor %}
+      <a href="{% url 'core:notifications' %}"{% if request.path == '/notifications/' %} aria-current="page"{% endif %}>{% icon "bell" %}<span>Notifications</span>{% if unread_count %}<span class="nav__count">{{ unread_count }}</span>{% endif %}</a>
+    </nav>
+    <div class="rail__foot">
+      <button class="btn btn--small" type="button" data-theme-toggle>{% icon "moon" %}<span>Dark mode</span></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <img class="topbar__mark" src="{% static 'img/pledgepoint-tick-red.svg' %}" alt="" width="28" height="20">
+      <span class="topbar__school">{% if SCHOOL %}{{ SCHOOL.name }}{% else %}PledgePoint Edu{% endif %}</span>
+      <a class="topbar__bell" href="{% url 'core:notifications' %}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">{% icon "bell" %}{% if unread_count %}<span class="topbar__dot"></span>{% endif %}</a>
+    </header>
+    <main id="main" class="content{% block content_class %}{% endblock %}">
+      {% if messages %}<ul class="flash" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <nav class="tabbar" aria-label="Sections">
+    {% for item in TABS %}
+    <a href="{{ item.url }}"{% if item.key == NAV_ACTIVE %} aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span></a>
+    {% endfor %}
+  </nav>
+</div>
+{% endblock %}
+</body>
+</html>

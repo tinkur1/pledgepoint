@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}
+{% block title %}Accept invitation{% endblock %}
+{% block auth %}
+<div class="auth__panel">
+  <h1>Join {{ invite.school }}</h1>
+  <p class="muted">{{ invite.invited_by }} invited <strong>{{ invite.email }}</strong> as {{ invite.get_role_display|lower }}{% if invite.school_class %} in {{ invite.school_class }}{% endif %}{% if invite.role == "guardian" and invite.student %}, following {{ invite.student }}{% endif %}.</p>
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+    <button class="btn btn--primary btn--block" type="submit">Create account and join</button>
+  </form>
+</div>
+{% endblock %}

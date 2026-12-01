@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth %}
+<div class="auth__panel">
+  <h1>Sign in</h1>
+  <p class="muted">Students, parents, guardians and teachers all sign in here.</p>
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "includes/form.html" %}
+    <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+  </form>
+  <p class="auth__alt"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+</div>
+<p class="auth__alt">New here? <a href="{% url 'accounts:join' %}">Join your school</a></p>
+{% endblock %}

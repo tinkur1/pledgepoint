@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ t.subject }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'comms:threads' %}">{% icon "chevron-left" %}Messages</a>
+<div class="page-head"><div><h1>{{ t.subject }}</h1><p>About {{ t.student }}. {% for p in participants %}{{ p }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div></div>
+<div class="thread">
+{% for m in msgs %}
+  <div class="bubble{% if m.author == request.user %} bubble--mine{% endif %}">
+    <div>{{ m.body|linebreaksbr }}</div>
+    <div class="bubble__meta">{{ m.author }}, {{ m.created_at|date:"D d M H:i" }}{% if m.author == request.user and m.seen_names %}<span class="seen">{% icon "check-check" %}Seen by {{ m.seen_names|join:", " }}</span>{% endif %}</div>
+  </div>
+{% endfor %}
+</div>
+<form class="form section" method="post">{% csrf_token %}<div class="field"><label for="reply">Reply</label><textarea id="reply" name="body" rows="3" required></textarea></div><div><button class="btn btn--primary" type="submit">{% icon "send" %}Send</button></div></form>
+{% endblock %}

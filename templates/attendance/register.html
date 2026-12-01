@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Register: {{ klass.name }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.name }}</a>
+<div class="page-head"><div><h1>Register</h1><p>{{ day|date:"l j F Y" }}. {% if register %}Taken by {{ register.taken_by }}, last saved {{ register.taken_at|date:"H:i" }}.{% else %}Not taken yet. Everyone starts as present.{% endif %}</p></div>
+  <nav class="btn-row" aria-label="Choose a day"><a class="btn btn--small" href="?date={{ prev|date:'Y-m-d' }}">{% icon "chevron-left" %}{{ prev|date:"D j M" }}</a>{% if next %}<a class="btn btn--small" href="?date={{ next|date:'Y-m-d' }}">{{ next|date:"D j M" }}{% icon "chevron-right" %}</a>{% endif %}</nav></div>
+<form method="post" novalidate>
+  {% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <div class="field field--filter section"><label for="reg-filter">Find a student</label><input id="reg-filter" type="search" placeholder="Type a name" data-filter="#reg-list" autocomplete="off"></div>
+  <div class="page section"><ul class="lines" id="reg-list">
+  {% for r in rows %}
+    <li class="line register-row" data-filter-text="{{ r.student }}">
+      {% avatar r.student "sm" %}
+      <div class="line__body"><span class="line__title">{{ r.student }}</span>
+        <div class="seg" role="radiogroup" aria-label="{{ r.student }}">
+          {% for value, label in statuses %}<label class="seg__opt seg__opt--{{ value }}"><input type="radio" name="s{{ r.student.pk }}" value="{{ value }}"{% if r.mark %}{% if r.mark.status == value %} checked{% endif %}{% elif value == "present" %} checked{% endif %}><span>{% if value == "excused" %}Permission{% else %}{{ label }}{% endif %}</span></label>{% endfor %}
+        </div>
+        <label class="sr-only" for="n{{ r.student.pk }}">Note for {{ r.student }}</label><input class="register-note" id="n{{ r.student.pk }}" type="text" name="n{{ r.student.pk }}" value="{{ r.mark.note|default:'' }}" placeholder="Note (optional)">
+      </div>
+    </li>
+  {% empty %}<li class="empty">No students in this class yet.</li>{% endfor %}
+  </ul></div>
+  <div class="sticky-save"><button class="btn btn--primary" type="submit">{% icon "check" %}Save register</button><span class="small muted">Families are told when their child is marked absent or late.</span></div>
+</form>
+{% endblock %}

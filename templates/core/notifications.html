@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Notifications{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1></div>{% if unread_count %}<form method="post">{% csrf_token %}<button class="btn" type="submit">{% icon "check-check" %}Mark all as read</button></form>{% endif %}</div>
+<div class="page page--margin"><ul class="lines">
+{% for n in items %}<li class="line line--link"><div class="line__margin"><strong>{{ n.created_at|date:"j M" }}</strong>{{ n.created_at|date:"H:i" }}</div>
+  <div class="line__body"><a class="line__title{% if n.read_at %} light{% endif %}" href="{% url 'core:notification_open' n.pk %}">{% if not n.read_at %}<span class="sr-only">Unread: </span>{% endif %}{{ n.text }}</a>{% if n.school %}<div class="line__meta">{{ n.school }}</div>{% endif %}</div>
+  {% if not n.read_at %}<span class="chip chip--red">New</span>{% endif %}</li>
+{% empty %}<li class="empty"><strong>All caught up</strong>New homework, marks, results and messages show up here.</li>{% endfor %}
+</ul></div>
+{% endblock %}

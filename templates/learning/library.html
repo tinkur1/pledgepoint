@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Library: {{ klass.name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.subject }}</a>
+<div class="page-head"><div><h1>Library</h1><p>Materials for {{ klass.name }}. Only this class and their families can open them.</p></div></div>
+<div class="split">
+  <section class="stack">
+    <form class="row" method="get" role="search">
+      <label class="sr-only" for="lib-q">Search the library</label>
+      <input class="grow" id="lib-q" type="search" name="q" value="{{ q }}" placeholder="Search the library">
+      {% if topics %}<label class="sr-only" for="lib-topic">Topic</label><select id="lib-topic" name="topic"><option value="">All topics</option>{% for t in topics %}<option value="{{ t.pk }}"{% if topic == t.pk|stringformat:"s" %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>{% endif %}
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <div class="page"><ul class="lines">
+    {% for item in items %}
+      <li class="line"><span class="icon-tile">{% if item.kind == "link" %}{% icon "link" %}{% elif item.kind == "image" %}{% icon "image" %}{% elif item.kind == "video" %}{% icon "video" %}{% elif item.kind == "audio" %}{% icon "file-audio" %}{% else %}{% icon "file-text" %}{% endif %}</span>
+        <div class="line__body">
+          {% if item.file %}<a class="line__title" href="{% url 'core:file' 'library' item.pk %}">{{ item.title }}</a>{% else %}<a class="line__title" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>{% endif %}
+          <div class="line__meta">{% if item.description %}{{ item.description|truncatechars:120 }} {% endif %}{% if item.file %}({{ item.size_bytes|filesize }}){% endif %}</div>
+          {% if item.topics.all %}<div class="row">{% for t in item.topics.all %}<span class="chip">{{ t.name }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        {% if manage %}<form method="post" action="{% url 'learning:library_delete' item.pk %}">{% csrf_token %}<button class="btn btn--small btn--danger" data-confirm="Remove {{ item.title }} from the library?">Remove</button></form>{% endif %}
+      </li>
+    {% empty %}<li class="empty"><strong>{% if q or topic %}Nothing matches{% else %}The library is empty{% endif %}</strong>{% if manage %}Add notes, worksheets and links for your class.{% endif %}</li>{% endfor %}
+    </ul></div>
+  </section>
+  {% if manage %}
+  <aside><form class="form panel" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}<h2>Add to the library</h2>{% include "includes/form.html" %}<p class="small muted">Only share material you have the right to share.</p><div><button class="btn btn--primary" type="submit">{% icon "upload" %}Add</button></div></form></aside>
+  {% endif %}
+</div>
+{% endblock %}

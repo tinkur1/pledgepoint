@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Mark: {{ sub.student }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ hw.get_absolute_url }}">{% icon "chevron-left" %}{{ hw.title }}</a>
+<div class="page-head"><div class="row">{% avatar sub.student "lg" %}<div><h1>{{ sub.student }}</h1><p>Handed in {{ sub.submitted_at|date:"D d M H:i" }}{% if sub.is_late %}, after the deadline{% endif %}</p></div></div><a class="btn btn--small" href="{% url 'learning:submission_pdf' sub.pk %}">{% icon "file-down" %}Download as PDF</a></div>
+<div class="split">
+  <section class="stack">
+    {% if sub.text %}<div class="panel">{{ sub.text|linebreaksbr }}</div>{% endif %}
+    {% with files=sub.files.all kind="submission" %}{% include "learning/_files.html" %}{% endwith %}
+    {% if not sub.text and not sub.files.all %}<p class="muted">Nothing attached.</p>{% endif %}
+  </section>
+  <aside>
+    <form class="form panel" method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/form.html" %}
+      <button class="btn btn--primary btn--block" type="submit">{% icon "check" %}{% if sub.state == "returned" %}Update and return{% else %}Return to student{% endif %}</button>
+      <p class="small muted">The student and their Family Circle are notified. The next piece waiting opens automatically.</p>
+    </form>
+  </aside>
+</div>
+{% endblock %}

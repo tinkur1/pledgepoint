@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}People in {{ klass.name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.name }}</a>
+<div class="page-head"><div><h1>People</h1><p>Students and their Family Circle. Requests waiting for you are under <a href="{% url 'schools:approvals' %}">Approvals</a>.</p></div></div>
+<div class="split">
+  <section>
+    <div class="field field--filter"><label for="people-filter">Find a student in this class ({{ rows|length }})</label><input id="people-filter" type="search" placeholder="Type a name" data-filter="#people-list" autocomplete="off"></div>
+    <div class="page section">
+      <ul class="lines" id="people-list">
+      {% for r in rows %}
+        <li class="line" data-filter-text="{{ r.student }}">
+          {% avatar r.student %}
+          <div class="line__body">
+            <a class="line__title" href="{% url 'schools:student_detail' r.student.pk %}">{{ r.student }}</a>
+            <div class="line__meta">{% for l in r.links %}{{ l.guardian }}{% if l.relationship %} ({{ l.relationship }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}No guardian linked yet{% endfor %}{% if not r.student.can_log_in %}. No login of their own{% endif %}</div>
+          </div>
+          <div class="line__end"><a class="btn btn--small" href="{% url 'schools:invite_guardian' klass.pk r.student.pk %}">{% icon "user-plus" %}<span class="sr-only">Invite family for {{ r.student }}</span><span aria-hidden="true">Family</span></a></div>
+        </li>
+      {% empty %}
+        <li class="empty"><strong>No students yet</strong>Invite them by email, or share the class code {{ klass.code }} with the school code {{ SCHOOL.code }}.</li>
+      {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <aside class="stack-l">
+    <form class="form panel" method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="action" value="invite">
+      <h2>Invite students by email</h2>
+      {% with form=invite_form %}{% include "includes/form.html" %}{% endwith %}
+      <div><button class="btn btn--primary" type="submit">{% icon "send" %}Send invitations</button></div>
+    </form>
+    {% if open_invites %}
+    <section>
+      <h3>Waiting to be accepted</h3>
+      <ul class="lines">{% for inv in open_invites %}<li class="line"><div class="line__body"><span class="line__title">{{ inv.email }}</span><div class="line__meta">Sent {{ inv.created_at|date:"d M" }}{% if not inv.is_usable %}, expired{% endif %}</div></div>
+        <form method="post" action="{% url 'schools:cancel_invite' inv.pk %}">{% csrf_token %}<input type="hidden" name="back" value="{{ request.path }}"><button class="btn btn--small" type="submit">Cancel</button></form></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ hw.title }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.subject }}</a>
+<div class="page-head">
+  <div><h1>{{ hw.title }}</h1><p>{{ klass.name }}. {{ hw.due_at|due_label }}{% if hw.max_mark %}. Out of {{ hw.max_mark }}{% endif %}</p></div>
+  <div class="btn-row">{% for t in hw.topics.all %}<span class="chip">{{ t.name }}</span>{% endfor %}<a class="btn btn--small" href="{% url 'learning:homework_pdf' hw.pk %}">{% icon "file-down" %}Homework sheet (PDF)</a>{% if sub %}<a class="btn btn--small" href="{% url 'learning:submission_pdf' sub.pk %}">{% icon "file-down" %}My work (PDF)</a>{% endif %}</div>
+</div>
+<div class="split">
+  <div class="stack-l">
+    {% if hw.instructions or hw.attachments.all %}
+    <section class="panel stack">
+      {% if hw.instructions %}<div class="q__prompt">{{ hw.instructions|linebreaksbr }}</div>{% endif %}
+      {% for a in hw.attachments.all %}<a class="chip" href="{% url 'core:file' 'homework' a.pk %}">{% icon "paperclip" %}{{ a.original_name|default:"Attachment" }}</a>{% endfor %}
+    </section>
+    {% endif %}
+
+    {% if manage %}
+    <section>
+      <div class="section__head"><h2>Handed in: {{ n_in }} of {{ rows|length }}</h2><span class="muted small">{{ n_marked }} marked</span></div>
+      <div class="page"><ul class="lines">
+      {% for r in rows %}
+        <li class="line line--link">{% avatar r.student "sm" %}
+          <div class="line__body">{% if r.sub %}<a class="line__title" href="{% url 'learning:submission_mark' r.sub.pk %}">{{ r.student }}</a>{% else %}<span class="line__title">{{ r.student }}</span>{% endif %}
+            <div class="line__meta">{% if r.sub %}Handed in {{ r.sub.submitted_at|date:"D d M H:i" }}{% if r.sub.is_late %}, late{% endif %}{% else %}Not handed in{% endif %}</div></div>
+          <div class="line__end">{% if r.sub.state == "returned" %}<span class="chip chip--green">{% icon "check" %}{% if r.sub.mark is not None %}{{ r.sub.mark|floatformat:"-1" }}/{{ hw.max_mark }}{% else %}Returned{% endif %}</span>{% elif r.sub %}<a class="btn btn--small btn--primary" href="{% url 'learning:submission_mark' r.sub.pk %}">Mark</a>{% elif hw.is_overdue %}<span class="chip chip--red">Missing</span>{% endif %}</div>
+        </li>
+      {% empty %}<li class="empty">No students in this class yet.</li>{% endfor %}
+      </ul></div>
+    </section>
+    {% endif %}
+
+    {% if sub and sub.state == "returned" %}
+      {% with tick_title="Marked" tick_text=hw.title %}{% include "learning/_tick.html" %}{% endwith %}
+      <section class="panel stack">
+        <div class="row">{% if sub.mark is not None %}{% ring sub.percent 72 7 %}<div><div class="timeline__value">{{ sub.mark|floatformat:"-1" }} / {{ hw.max_mark }}</div><div class="muted small">Marked {{ sub.marked_at|date:"d M" }} by {{ sub.marked_by }}</div></div>{% endif %}</div>
+        {% if sub.teacher_comment %}<div class="comment">{{ sub.teacher_comment|linebreaksbr }}<div class="comment__who">{{ sub.marked_by }}</div></div>{% endif %}
+      </section>
+    {% elif just_submitted and sub %}
+      {% with tick_title="Handed in" tick_text="Your teacher has it. You'll be notified when it's marked." %}{% include "learning/_tick.html" %}{% endwith %}
+    {% endif %}
+
+    {% if sub %}
+    <section class="stack">
+      <h2>What you handed in</h2>
+      {% if sub.text %}<div class="panel">{{ sub.text|linebreaksbr }}</div>{% endif %}
+      {% with files=sub.files.all kind="submission" %}{% include "learning/_files.html" %}{% endwith %}
+    </section>
+    {% endif %}
+
+    {% if form %}
+    <form class="form panel" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <h2>{% if sub %}Add to your work{% else %}Hand in your work{% endif %}</h2>
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% with field=form.text %}{% include "includes/field.html" %}{% endwith %}
+      <div class="snap" data-snap>
+        {% icon "camera" %}
+        <p><strong>Snap &amp; Submit</strong><br><span class="small muted">Photograph each page of your exercise book. Photos are made smaller on your phone to save data.</span></p>
+        <div class="snap__buttons">
+          <label class="btn" for="snap-camera">{% icon "camera" %}Take photo</label>
+          <input id="snap-camera" type="file" accept="image/*" capture="environment">
+          <label class="btn" for="id_files">{% icon "upload" %}Choose files</label>
+          <input id="id_files" type="file" name="files" multiple data-snap-target>
+        </div>
+        <div class="thumbs"></div>
+        <p class="small muted" data-snap-status aria-live="polite"></p>
+        {{ form.files.errors }}
+      </div>
+      <div><button class="btn btn--primary" type="submit">{% icon "check" %}Hand in</button></div>
+    </form>
+    {% endif %}
+
+    {% if kids %}
+    <section>
+      <div class="section__head"><h2>Your {{ kids|length|pluralize:"child,children" }}</h2></div>
+      <div class="page"><ul class="lines">
+      {% for k in kids %}<li class="line">{% avatar k.student "sm" %}<div class="line__body"><span class="line__title">{{ k.student }}</span>
+        <div class="line__meta">{% if k.sub.state == "returned" %}Marked{% if k.sub.mark is not None %}: {{ k.sub.mark|floatformat:"-1" }}/{{ hw.max_mark }}{% endif %}{% elif k.sub %}Handed in {{ k.sub.submitted_at|date:"D d M" }}{% elif hw.is_overdue %}Not handed in{% else %}Not handed in yet{% endif %}</div>
+        {% if k.sub.teacher_comment %}<div class="comment">{{ k.sub.teacher_comment|linebreaksbr }}</div>{% endif %}</div>{% if k.sub %}<a class="btn btn--small" href="{% url 'learning:submission_pdf' k.sub.pk %}">{% icon "file-down" %}PDF</a>{% endif %}</li>{% endfor %}
+      </ul></div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

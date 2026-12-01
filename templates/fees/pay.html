@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Pay for {{ student.first_name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:statement' student.pk %}">{% icon "chevron-left" %}{{ student }}</a>
+<div class="page-head"><div><h1>Pay for {{ student.first_name }}</h1><p>Pay the school, then tell the school here so it can confirm the payment and send a receipt.</p></div></div>
+<div class="split">
+  <form class="form panel" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <h2>I've paid</h2>
+    {% include "fees/_payment_form.html" %}
+    <div><button class="btn btn--primary" type="submit">{% icon "send" %}Send to the school</button></div>
+  </form>
+  <aside class="stack-l">
+    {% include "fees/_howto.html" %}
+    {% if due %}<section><h3>Still to pay</h3><ul class="lines">{% for d in due %}<li class="line"><div class="line__body"><span class="line__title">{{ d.charge.title }}</span><div class="line__meta">{{ d.charge.currency }} {{ d.remaining|floatformat:2 }}, due {{ d.charge.due_date|date:"j M Y" }}</div></div></li>{% endfor %}</ul></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}

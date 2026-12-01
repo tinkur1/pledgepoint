@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ exam.title }}: result{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ exam.get_absolute_url }}">{% icon "chevron-left" %}{{ exam.title }}</a>
+<div class="page-head"><div class="row">{% ring attempt.percent 84 8 %}<div><h1>{{ attempt.score|floatformat:"-1" }} / {{ attempt.max_score }}</h1><p>{% if request.user != attempt.student %}{{ attempt.student }}, {% endif %}{{ attempt.submitted_at|date:"D d M H:i" }}{% if attempt.is_late %}, handed in late{% endif %}{% if attempt.needs_marking %}. Written answers are waiting for the teacher{% endif %}</p></div></div>
+{% if exam.kind == "practice" and request.user == attempt.student %}<a class="btn btn--primary" href="{% url 'assessments:take' exam.pk %}">{% icon "rotate-ccw" %}Practise again</a>{% endif %}</div>
+{% if weak %}<div class="panel section"><strong>Worth another look:</strong> {% for w in weak %}{{ w.topic.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'assessments:progress' %}?student={{ attempt.student.pk }}&class={{ exam.school_class.pk }}">See the Fix-It Plan</a></div>{% endif %}
+<section class="section">
+{% for r in rows %}
+  <div class="q">
+    <div class="q__num">Question {{ forloop.counter }}{% if r.q.topic %}, {{ r.q.topic.name }}{% endif %}</div>
+    <div class="q__prompt">{{ r.q.prompt }}</div>
+    {% if r.q.type == "mcq" %}<p>Answer given: <strong>{{ r.a.choice.text|default:"No answer" }}</strong></p>{% else %}<p>Answer given: <strong>{{ r.a.text|default:"No answer"|linebreaksbr }}</strong></p>{% endif %}
+    {% if r.a.awarded is None %}<div class="feedback feedback--pending">Waiting for the teacher to mark.</div>
+    {% elif r.a.is_correct %}<div class="feedback feedback--right">{% icon "check" %} Correct, {{ r.a.awarded|floatformat:"-1" }} / {{ r.q.marks }}</div>
+    {% else %}<div class="feedback feedback--wrong">{{ r.a.awarded|floatformat:"-1" }} / {{ r.q.marks }}.{% if r.correct %} Correct answer: <strong>{{ r.correct.0.text }}</strong>{% elif r.q.type == "short" %} Accepted: <strong>{{ r.q.accepted_list|join:", " }}</strong>{% endif %}</div>{% endif %}
+    {% if r.a.feedback %}<div class="comment">{{ r.a.feedback|linebreaksbr }}</div>{% endif %}
+    {% if r.q.explanation %}<p class="small muted">{{ r.q.explanation|linebreaksbr }}</p>{% endif %}
+  </div>
+{% endfor %}
+</section>
+{% endblock %}

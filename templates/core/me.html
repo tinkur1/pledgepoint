@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Me{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div class="row">{% avatar request.user "lg" %}<div><h1>{{ request.user }}</h1><p>{{ request.user.email }}</p></div></div></div>
+{% if MORE_NAV %}
+<nav class="section" aria-label="More sections">
+  <div class="page"><ul class="lines">{% for item in MORE_NAV %}<li class="line line--link"><span class="icon-tile">{% icon item.icon %}</span><div class="line__body"><a class="line__title" href="{{ item.url }}">{{ item.label }}</a></div>{% icon "chevron-right" %}</li>{% endfor %}
+  <li class="line line--link"><span class="icon-tile">{% icon "bell" %}</span><div class="line__body"><a class="line__title" href="{% url 'core:notifications' %}">Notifications</a></div>{% icon "chevron-right" %}</li></ul></div>
+</nav>
+{% endif %}
+{% if is_student %}
+<p class="btn-row"><a class="btn" href="{% url 'schools:student_detail' request.user.pk %}">{% icon "user" %}My profile: attendance, sport, clubs and awards</a></p>
+<section class="panel stack">
+  <h2>Your Family code</h2>
+  <div class="code-box">{{ request.user.family_code }}</div>
+  <p class="small muted">Give this to a parent or guardian so they can ask to follow your work. The school confirms each person.</p>
+</section>
+{% endif %}
+<section class="section">
+  <div class="section__head"><h2>Schools</h2></div>
+  <div class="page"><ul class="lines">{% for m in memberships %}<li class="line"><div class="line__body"><span class="line__title">{{ m.school }}</span><div class="line__meta">{{ m.get_role_display }}</div></div>{% if m.status != "active" %}<span class="chip chip--amber">{{ m.get_status_display }}</span>{% endif %}</li>{% empty %}<li class="empty">None yet. <a href="{% url 'accounts:join' %}">Join a school</a></li>{% endfor %}</ul></div>
+</section>
+{% if kids or IS_GUARDIAN %}
+<section class="section">
+  <div class="section__head"><h2>Children you follow</h2><a class="btn btn--small" href="{% url 'accounts:add_child' %}">{% icon "plus" %}Add a child</a></div>
+  <div class="page"><ul class="lines">{% for l in kids %}<li class="line">{% avatar l.student "sm" %}<div class="line__body"><span class="line__title">{{ l.student }}</span><div class="line__meta">{{ l.school }}{% if l.relationship %}, {{ l.relationship }}{% endif %}</div></div><span class="chip{% if l.status == 'active' %} chip--green{% else %} chip--amber{% endif %}">{{ l.get_status_display }}</span></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<form class="form panel section" method="post" novalidate>{% csrf_token %}<h2>Your details</h2>{% include "includes/form.html" %}<div><button class="btn btn--primary" type="submit">Save</button></div></form>
+<div class="btn-row section">
+  <a class="btn" href="{% url 'accounts:password_change' %}">{% icon "lock" %}Change password</a>
+  <button class="btn" type="button" data-theme-toggle>{% icon "moon" %}Dark mode</button>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn" type="submit">{% icon "log-out" %}Sign out</button></form>
+</div>
+{% endblock %}

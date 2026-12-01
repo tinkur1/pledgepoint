@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}New class{% else %}Edit class{% endif %}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+{% if klass %}<a class="crumb" href="{{ klass.get_absolute_url }}">{{ klass.name }}</a>{% endif %}
+<div class="page-head"><h1>{% if creating %}New class{% else %}Edit class{% endif %}</h1></div>
+<form class="form panel" method="post" novalidate>
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  <div class="btn-row"><button class="btn btn--primary" type="submit">{% if creating %}Create class{% else %}Save class{% endif %}</button>
+  <a class="btn" href="{% if klass %}{{ klass.get_absolute_url }}{% else %}{% url 'schools:classes' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

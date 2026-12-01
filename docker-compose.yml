@@ -1,0 +1,61 @@
+# Start everything with:  docker compose up -d --build
+# Same file for PledgePoint's cloud (Afrihost or AWS) and for a school's own server; only .env differs.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pledgepoint}
+      POSTGRES_USER: ${POSTGRES_USER:-pledgepoint}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pledgepoint}"]
+      interval: 10s
+      retries: 6
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailer:
+    # Sends queued notification emails in the background.
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    command: ["python", "manage.py", "send_queued_emails", "--loop"]
+    depends_on:
+      - web
+
+  caddy:
+    # Web server in front of the app. On a public domain it gets and renews HTTPS certificates by itself.
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+volumes:
+  db-data:
+  media:
+  caddy-data:
+  caddy-config:

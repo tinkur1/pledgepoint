@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'comms:announcements' %}">{% icon "chevron-left" %}Notices</a>
+<article class="stack">
+  <div class="page-head"><div><h1>{{ a.title }}</h1><p>{{ a.author }}, {{ a.created_at|date:"l d F Y, H:i" }}{% if a.school_class %}. {{ a.school_class.name }}{% endif %}</p></div></div>
+  <div class="panel">{{ a.body|linebreaks }}</div>
+  {% if receipt and a.requires_ack %}
+    {% if receipt.acknowledged_at %}
+      {% with tick_title="Acknowledged" tick_text=receipt.acknowledged_at|date:"D d M, H:i" %}{% include "learning/_tick.html" %}{% endwith %}
+    {% else %}
+      <form class="panel row row--between" method="post">{% csrf_token %}<p class="grow">The school asked you to confirm you've read this.</p><button class="btn btn--primary" name="ack" value="1" type="submit">{% icon "check" %}I acknowledge</button></form>
+    {% endif %}
+  {% endif %}
+</article>
+{% if author_side %}
+<section class="section">
+  <div class="section__head"><h2>Seen by {{ n_seen }} of {{ receipts|length }}</h2>{% if a.requires_ack %}<span class="chip{% if n_ack == receipts|length %} chip--green{% else %} chip--amber{% endif %}">{{ n_ack }} acknowledged</span>{% endif %}</div>
+  <div class="receipt-grid">
+  {% for r in receipts %}<div class="receipt">{% avatar r.user "sm" %}<div class="grow"><div>{{ r.user }}</div><div class="tiny muted">{% if r.kids %}Family of {{ r.kids|join:", " }}. {% endif %}{% if r.acknowledged_at %}Acknowledged {{ r.acknowledged_at|date:"d M H:i" }}{% elif r.seen_at %}Seen {{ r.seen_at|date:"d M H:i" }}{% else %}Not opened yet{% endif %}</div></div>{% if r.acknowledged_at or r.seen_at %}<span class="seen">{% icon "check-check" %}</span>{% endif %}</div>{% empty %}<p class="muted">Nobody matched this audience yet.</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

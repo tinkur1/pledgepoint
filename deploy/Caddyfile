@@ -1,0 +1,9 @@
+# DOMAIN comes from .env, e.g. app.pledgepointedu.com (public, automatic HTTPS)
+# or :80 for a school's internal network without a domain.
+{$DOMAIN} {
+	encode gzip zstd
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy web:8000
+}

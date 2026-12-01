@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Marking{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Marking</h1><p>Oldest first.</p></div></div>
+<section>
+  <div class="section__head"><h2>Homework waiting: {{ waiting|length }}</h2></div>
+  <div class="page page--margin"><ul class="lines">
+  {% for s in waiting %}
+    <li class="line line--link"><div class="line__margin"><strong>{{ s.submitted_at|date:"j M" }}</strong>{{ s.submitted_at|date:"H:i" }}</div>
+      <div class="line__body"><a class="line__title" href="{% url 'learning:submission_mark' s.pk %}">{{ s.student }}</a><div class="line__meta">{{ s.homework.title }}, {{ s.homework.school_class.name }}</div></div>{% icon "chevron-right" %}</li>
+  {% empty %}<li class="empty"><strong>All marked</strong>New work appears here as students hand it in.</li>{% endfor %}
+  </ul></div>
+</section>
+<section class="section">
+  <div class="section__head"><h2>Written answers in mock exams: {{ attempts|length }}</h2></div>
+  <div class="page"><ul class="lines">
+  {% for a in attempts %}
+    <li class="line line--link"><div class="line__body"><a class="line__title" href="{% url 'assessments:attempt_mark' a.pk %}">{{ a.student }}</a><div class="line__meta">{{ a.exam.title }}, {{ a.exam.school_class.name }}, handed in {{ a.submitted_at|date:"D j M H:i" }}{% if a.is_late %} (late){% endif %}</div></div>{% icon "chevron-right" %}</li>
+  {% empty %}<li class="empty">Nothing to mark.</li>{% endfor %}
+  </ul></div>
+</section>
+{% endblock %}

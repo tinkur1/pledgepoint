@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Record a payment{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:statement' student.pk %}">{% icon "chevron-left" %}{{ student }}</a>
+<div class="page-head"><div><h1>Record a payment</h1><p>For {{ student }}. It's confirmed straight away, a receipt number is issued, and the family is notified.</p></div></div>
+<form class="form panel" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "fees/_payment_form.html" %}<div><button class="btn btn--primary" type="submit">{% icon "check" %}Record and issue receipt</button></div></form>
+{% endblock %}

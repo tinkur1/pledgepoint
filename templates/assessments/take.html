@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="exam-bar">
+  <strong>{{ exam.title }}</strong>
+  {% if attempt.deadline %}<span class="timer" data-deadline="{{ attempt.deadline|date:'c' }}" data-form="paper">{% icon "timer" %}<span data-time>{{ exam.time_limit_minutes }}:00</span><span class="sr-only"> left</span></span>{% endif %}
+</div>
+<form id="paper" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="submit_paper" value="1">
+  {% for q in questions %}
+  <fieldset class="q">
+    <legend class="q__num">Question {{ forloop.counter }} of {{ questions|length }}, {{ q.marks }} mark{{ q.marks|pluralize }}</legend>
+    <div class="q__prompt">{{ q.prompt }}</div>
+    {% if q.type == "mcq" %}
+      <div class="choices">{% for c in q.choices.all %}<label class="choice"><input type="radio" name="q{{ q.pk }}" value="{{ c.pk }}"><span>{{ c.text }}</span></label>{% endfor %}</div>
+    {% elif q.type == "short" %}
+      <label class="sr-only" for="q{{ q.pk }}">Your answer</label><input id="q{{ q.pk }}" type="text" name="q{{ q.pk }}" autocomplete="off">
+    {% else %}
+      <label class="sr-only" for="q{{ q.pk }}">Your answer</label><textarea id="q{{ q.pk }}" name="q{{ q.pk }}" rows="6"></textarea>
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+  <button class="btn btn--primary btn--block" type="submit" data-confirm="Hand in your paper? You can't change answers afterwards.">{% icon "check" %}Hand in</button>
+</form>
+{% endblock %}

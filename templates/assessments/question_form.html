@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{% if question %}Edit question{% else %}Add a question{% endif %}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ exam.get_absolute_url }}">{% icon "chevron-left" %}{{ exam.title }}</a>
+<div class="page-head"><h1>{% if question %}Edit question {{ question.order }}{% else %}Question {{ exam.questions.count|add:1 }}{% endif %}</h1></div>
+<form class="form panel" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <fieldset class="field"><legend>{{ form.type.label }}</legend><div class="choices">{% for r in form.type %}<label class="choice">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  {% with field=form.prompt %}{% include "includes/field.html" %}{% endwith %}
+  <div class="row">{% with field=form.marks %}<div class="grow">{% include "includes/field.html" %}</div>{% endwith %}{% if form.topic.field.queryset.exists %}{% with field=form.topic %}<div class="grow">{% include "includes/field.html" %}</div>{% endwith %}{% endif %}</div>
+  <fieldset class="field"><legend>Multiple choice options</legend>
+    <span class="help">Only used for multiple-choice questions.</span>
+    {% with field=form.choice_1 %}{% include "includes/field.html" %}{% endwith %}
+    {% with field=form.choice_2 %}{% include "includes/field.html" %}{% endwith %}
+    {% with field=form.choice_3 %}{% include "includes/field.html" %}{% endwith %}
+    {% with field=form.choice_4 %}{% include "includes/field.html" %}{% endwith %}
+    {% with field=form.choice_5 %}{% include "includes/field.html" %}{% endwith %}
+    {% with field=form.correct %}{% include "includes/field.html" %}{% endwith %}
+  </fieldset>
+  {% with field=form.accepted_answers %}{% include "includes/field.html" %}{% endwith %}
+  {% with field=form.explanation %}{% include "includes/field.html" %}{% endwith %}
+  <div class="btn-row"><button class="btn btn--primary" type="submit">Save question</button>{% if not question %}<button class="btn" type="submit" name="another" value="1">Save and add another</button>{% endif %}</div>
+</form>
+{% endblock %}

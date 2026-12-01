@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Results: {{ klass.name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.name }}</a>
+<div class="page-head"><div><h1>Results</h1><p>Class mocks and term exams, in order.</p></div><a class="btn" href="{% url 'assessments:class_results_csv' klass.pk %}">{% icon "download" %}Download (CSV)</a></div>
+<div class="table-wrap"><table class="data">
+  <thead><tr><th scope="col">Student</th>{% for e in exams %}<th scope="col"><a href="{{ e.get_absolute_url }}">{{ e.title }}</a>{% if not e.results_released %}<div class="tiny">not released</div>{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr><th scope="row"><a href="{% url 'assessments:progress' %}?student={{ r.student.pk }}&class={{ klass.pk }}">{{ r.student }}</a></th>{% for c in r.cells %}<td>{% if c %}{% if c.absent %}Absent{% elif c.percent is not None %}{{ c.percent }}%{% else %}–{% endif %}{% else %}–{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td>No students.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

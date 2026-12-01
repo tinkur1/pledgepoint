@@ -1,0 +1,7 @@
+{% load pp %}{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn btn--small" href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" %}Previous</a>{% else %}<span></span>{% endif %}
+  <span class="small muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn--small" href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.next_page_number }}">Next{% icon "chevron-right" %}</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Progress{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Progress</h1><p>Open a class to see every student's results, or a student for their full progress page.</p></div></div>
+<div class="page"><ul class="lines">{% for c in classes %}<li class="line line--link"><div class="line__body"><a class="line__title" href="{% url 'assessments:class_results' c.pk %}">{{ c.name }}</a></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty">No classes.</li>{% endfor %}</ul></div>
+{% endblock %}

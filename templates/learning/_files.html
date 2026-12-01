@@ -1,0 +1,6 @@
+{% load pp %}{% if files %}
+<div class="gallery">
+{% for f in files %}{% if f.is_image %}<a href="{% url 'core:file' kind f.pk %}" target="_blank" rel="noopener"><img src="{% url 'core:file' kind f.pk %}" alt="Page {{ forloop.counter }}" loading="lazy"></a>{% endif %}{% endfor %}
+</div>
+<div class="row">{% for f in files %}{% if not f.is_image %}<a class="chip" href="{% url 'core:file' kind f.pk %}">{% icon "paperclip" %}{{ f.original_name|default:"File" }} ({{ f.size_bytes|filesize }})</a>{% endif %}{% endfor %}</div>
+{% endif %}

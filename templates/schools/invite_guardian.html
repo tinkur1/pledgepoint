@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Family for {{ student }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'schools:class_people' klass.pk %}">{% icon "chevron-left" %}People</a>
+<div class="page-head"><div><h1>{{ student }}</h1><p>Add anyone who should follow {{ student.first_name }}'s work and results: parents, guardians, relatives abroad.</p></div></div>
+<div class="stack-l">
+  <form class="form panel" method="post" novalidate>
+    {% csrf_token %}<input type="hidden" name="action" value="guardian">
+    <h2>Invite a parent or guardian</h2>
+    {% include "includes/form.html" %}
+    <div><button class="btn btn--primary" type="submit">{% icon "send" %}Send invitation</button></div>
+  </form>
+  {% if not student.can_log_in %}
+  <form class="form panel" method="post" novalidate>
+    {% csrf_token %}<input type="hidden" name="action" value="student_login">
+    <h2>Give {{ student.first_name }} their own login</h2>
+    <p class="small muted">{{ student.first_name }} was added by a guardian and can't sign in yet.</p>
+    {% with form=login_form %}{% include "includes/form.html" %}{% endwith %}
+    <div><button class="btn" type="submit">Send login invitation</button></div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

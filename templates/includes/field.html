@@ -1,0 +1,12 @@
+{% if field.is_hidden %}{{ field }}{% elif field.field.widget.input_type == "checkbox" %}
+<div class="field">
+  <label class="check">{{ field }}<span>{{ field.label }}</span></label>
+  {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+  {{ field.errors }}
+</div>{% else %}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="muted light">(optional)</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+  {{ field.errors }}
+</div>{% endif %}

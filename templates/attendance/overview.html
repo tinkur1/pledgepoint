@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Attendance</h1><p>{{ day|date:"l j F Y" }}: {{ n_taken }} of {{ rows|length }} registers taken.</p></div>
+  <div class="btn-row"><a class="btn btn--small" href="?date={{ prev|date:'Y-m-d' }}">{% icon "chevron-left" %}{{ prev|date:"D j M" }}</a>{% if next %}<a class="btn btn--small" href="?date={{ next|date:'Y-m-d' }}">{{ next|date:"D j M" }}{% icon "chevron-right" %}</a>{% endif %}
+  <a class="btn btn--small" href="{% url 'attendance:export' %}">{% icon "download" %}Last 30 days (CSV)</a></div></div>
+<div class="split">
+  <section>
+    <div class="section__head"><h2>Away or late</h2></div>
+    <div class="page"><ul class="lines">{% for m in away %}<li class="line line--link">{% avatar m.student "sm" %}<div class="line__body"><a class="line__title" href="{% url 'schools:student_detail' m.student.pk %}">{{ m.student }}</a><div class="line__meta">{{ m.register.school_class.name }}{% if m.note %}. {{ m.note }}{% endif %}</div></div><span class="chip {% if m.status == 'late' %}chip--amber{% elif m.status == 'excused' %}chip--blue{% else %}chip--red{% endif %}">{{ m.get_status_display }}</span></li>{% empty %}<li class="empty">Nobody marked away or late.</li>{% endfor %}</ul></div>
+  </section>
+  <aside>
+    <div class="section__head"><h2>Registers</h2></div>
+    <div class="page"><ul class="lines">{% for r in rows %}<li class="line"><div class="line__body"><span class="line__title">{{ r.klass.name }}</span><div class="line__meta">{% for t in r.klass.teachers.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% empty %}No teacher{% endfor %}</div></div>{% if r.register %}<span class="chip chip--green">{% icon "check" %}Taken</span>{% else %}<span class="chip">Not yet</span>{% endif %}</li>{% endfor %}</ul></div>
+  </aside>
+</div>
+{% endblock %}

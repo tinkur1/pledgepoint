@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}PledgePoint admin{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Schools</h1><p>Usage for the separate hosting line on each school's invoice. Platform staff see counts only, never pupils' work.</p></div>
+<div class="btn-row"><a class="btn" href="{% url 'platformadmin:usage_csv' %}">{% icon "download" %}Usage CSV</a><a class="btn btn--primary" href="{% url 'platformadmin:school_create' %}">{% icon "plus" %}Add school</a></div></div>
+<div class="stats">
+  <div class="stat"><div class="stat__value">{{ rows|length }}</div><div class="stat__label">Schools</div></div>
+  <div class="stat"><div class="stat__value">{{ totals.students }}</div><div class="stat__label">Students</div></div>
+  <div class="stat"><div class="stat__value">{{ totals.guardians }}</div><div class="stat__label">Parents and guardians</div></div>
+  <div class="stat"><div class="stat__value">{{ totals.storage_bytes|filesize }}</div><div class="stat__label">Files stored</div></div>
+</div>
+<div class="table-wrap section"><table class="data">
+<thead><tr><th scope="col">School</th><th scope="col">Hosting</th><th scope="col">Students</th><th scope="col">Guardians</th><th scope="col">Teachers</th><th scope="col">Storage</th></tr></thead>
+<tbody>{% for r in rows %}<tr><th scope="row"><a href="{% url 'platformadmin:school_detail' r.school.pk %}">{{ r.school.name }}</a>{% if r.school.is_sample %} <span class="sample-flag">Sample</span>{% endif %}{% if not r.school.is_active %} <span class="chip">Paused</span>{% endif %}</th><td>{{ r.school.get_hosting_display }}</td><td>{{ r.usage.students }}</td><td>{{ r.usage.guardians }}</td><td>{{ r.usage.teachers }}</td><td>{{ r.usage.storage_bytes|filesize }}</td></tr>{% empty %}<tr><td colspan="6">No schools yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

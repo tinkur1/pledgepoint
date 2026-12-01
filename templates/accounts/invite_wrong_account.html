@@ -1,0 +1,9 @@
+{% extends "auth_base.html" %}
+{% block title %}Different account{% endblock %}
+{% block auth %}
+<div class="auth__panel stack">
+  <h1>This invitation is for someone else</h1>
+  <p>It was sent to <strong>{{ invite.email }}</strong>, but you're signed in as {{ request.user.email|default:request.user }}. Sign out, then open the link again.</p>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--block" type="submit">Sign out</button></form>
+</div>
+{% endblock %}

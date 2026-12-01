@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Notices{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notices</h1><p>From the school and your classes.</p></div>
+{% if IS_STAFF %}<a class="btn btn--primary" href="{% url 'comms:announcement_create' %}">{% icon "megaphone" %}New notice</a>{% endif %}</div>
+{% if sent is not None %}
+<section>
+  <div class="section__head"><h2>Sent by you</h2></div>
+  <div class="page page--margin"><ul class="lines">
+  {% for a in sent %}<li class="line line--link"><div class="line__margin"><strong>{{ a.created_at|date:"j M" }}</strong>{{ a.created_at|date:"H:i" }}</div>
+    <div class="line__body"><a class="line__title" href="{{ a.get_absolute_url }}">{{ a.title }}</a><div class="line__meta">{% if a.school_class %}{{ a.school_class.name }}{% else %}Whole school{% endif %}, {{ a.get_audience_display|lower }}</div></div>
+    <div class="line__end"><span class="chip{% if a.n_seen == a.n %} chip--green{% endif %}">{% icon "check-check" %}{{ a.n_seen }}/{{ a.n }} seen</span>{% if a.requires_ack %}<span class="chip{% if a.n_ack == a.n %} chip--green{% else %} chip--amber{% endif %}">{{ a.n_ack }} acknowledged</span>{% endif %}</div></li>
+  {% empty %}<li class="empty">Nothing sent yet.</li>{% endfor %}
+  </ul></div>
+</section>
+{% endif %}
+<section class="{% if sent is not None %}section{% endif %}">
+  {% if sent is not None %}<div class="section__head"><h2>Received</h2></div>{% endif %}
+  <div class="page page--margin"><ul class="lines">
+  {% for a in mine %}<li class="line line--link"><div class="line__margin"><strong>{{ a.created_at|date:"j M" }}</strong>{{ a.created_at|date:"D" }}</div>
+    <div class="line__body"><a class="line__title" href="{{ a.get_absolute_url }}">{% if not a.seen %}<span class="sr-only">Unread: </span>{% endif %}{{ a.title }}</a><div class="line__meta">{{ a.author }}{% if a.school_class %}, {{ a.school_class.name }}{% endif %}</div></div>
+    <div class="line__end">{% if a.requires_ack and not a.acked %}<span class="chip chip--red">Needs your acknowledgement</span>{% elif not a.seen %}<span class="chip chip--blue">New</span>{% endif %}</div></li>
+  {% empty %}<li class="empty"><strong>No notices</strong>School and class notices will appear here, and you'll get a notification.</li>{% endfor %}
+  </ul></div>
+</section>
+{% endblock %}

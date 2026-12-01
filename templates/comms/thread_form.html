@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}New message{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'comms:threads' %}">{% icon "chevron-left" %}Messages</a>
+<div class="page-head"><div><h1>Message about {{ student.first_name }}</h1>
+<p>{% if guardian_side %}Goes to the teacher you choose.{% else %}Goes to {{ student.first_name }}'s Family Circle: {% for g in family %}{{ g }}{% if not forloop.last %}, {% endif %}{% empty %}nobody yet (invite a guardian first){% endfor %}.{% endif %}</p></div></div>
+<form class="form panel" method="post" novalidate>
+  {% csrf_token %}<input type="hidden" name="student" value="{{ student.pk }}">
+  {% if guardian_side %}<div class="field"><label for="teacher">Teacher</label><select id="teacher" name="teacher">{% for t in teachers %}<option value="{{ t.pk }}">{{ t }}</option>{% endfor %}</select></div>{% endif %}
+  {% include "includes/form.html" %}
+  {% if not guardian_side and student.can_log_in %}<label class="check"><input type="checkbox" name="include_student" value="1"><span>Include {{ student.first_name }}</span></label>{% endif %}
+  <div><button class="btn btn--primary" type="submit"{% if not guardian_side and not family %} disabled{% endif %}>{% icon "send" %}Send</button></div>
+</form>
+{% endblock %}

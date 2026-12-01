@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Fees{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fees</h1><p>What's owed, what's coming up, and payments the school has confirmed.</p></div></div>
+{% for c in cards %}
+<section class="section">
+  <div class="section__head"><h2>{{ c.student }}</h2><a class="small" href="{% url 'fees:statement' c.student.pk %}">Full statement</a></div>
+  <div class="stats">{% for b in c.balances %}<div class="stat"><div class="stat__value">{{ b.currency }} {{ b.balance|floatformat:2 }}</div><div class="stat__label">{% if b.balance > 0 %}To pay{% elif b.balance < 0 %}In credit{% else %}Fully paid{% endif %}{% if b.pending %}. {{ b.currency }} {{ b.pending|floatformat:2 }} waiting for the school to confirm{% endif %}</div></div>{% empty %}<div class="stat"><div class="stat__value">Nothing billed</div><div class="stat__label">The school hasn't added any fees yet.</div></div>{% endfor %}</div>
+  {% if c.due %}
+  <div class="page page--margin section"><ul class="lines">{% for d in c.due %}
+    <li class="line"><div class="line__margin"><strong>{{ d.charge.due_date|date:"j M" }}</strong>{{ d.charge.due_date|date:"Y" }}</div>
+      <div class="line__body"><span class="line__title">{{ d.charge.title }}</span><div class="line__meta">{{ d.charge.get_category_display }}. {{ d.charge.currency }} {{ d.remaining|floatformat:2 }} still to pay{% if d.charge.notes %}. {{ d.charge.notes }}{% endif %}</div></div>
+      <div class="line__end">{% if d.overdue %}<span class="chip chip--red">Overdue</span>{% else %}<span class="chip chip--amber">Due</span>{% endif %}</div></li>{% endfor %}
+  </ul></div>
+  {% endif %}
+  {% if IS_GUARDIAN and c.student != request.user %}<div class="btn-row section"><a class="btn btn--primary" href="{% url 'fees:pay' c.student.pk %}">{% icon "banknote" %}Pay or report a payment</a><a class="btn" href="{% url 'fees:statement_pdf' c.student.pk %}">{% icon "file-down" %}Statement (PDF)</a></div>{% endif %}
+</section>
+{% empty %}
+<div class="page"><div class="empty"><strong>Nothing to show</strong>Fees appear here once the school confirms you can follow your child.</div></div>
+{% endfor %}
+{% endblock %}

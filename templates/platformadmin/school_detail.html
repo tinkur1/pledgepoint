@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ school.name }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'platformadmin:dashboard' %}">{% icon "chevron-left" %}Schools</a>
+<div class="page-head"><div><h1>{{ school.name }}</h1><p>{{ school.town }}{% if school.town %}, {% endif %}{{ school.get_country_display }}. School code {{ school.code }}. Added {{ school.created_at|date:"d M Y" }}.</p></div></div>
+<div class="stats">
+  <div class="stat"><div class="stat__value">{{ usage.students }}</div><div class="stat__label">Students</div></div>
+  <div class="stat"><div class="stat__value">{{ usage.guardians }}</div><div class="stat__label">Parents and guardians</div></div>
+  <div class="stat"><div class="stat__value">{{ usage.teachers }}</div><div class="stat__label">Teachers</div></div>
+  <div class="stat"><div class="stat__value">{{ usage.storage_bytes|filesize }}</div><div class="stat__label">Files stored</div></div>
+</div>
+<form class="form panel section" method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<div><button class="btn btn--primary" type="submit">Save</button></div></form>
+{% endblock %}

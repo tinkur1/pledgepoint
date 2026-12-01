@@ -1,0 +1,9 @@
+{% extends "auth_base.html" %}
+{% block title %}Invitation no longer valid{% endblock %}
+{% block auth %}
+<div class="auth__panel stack">
+  <h1>This invitation can't be used</h1>
+  <p>{% if invite.accepted_at %}It has already been accepted. Sign in instead.{% else %}It has expired. Ask {{ invite.invited_by|default:"the school" }} to send a new one.{% endif %}</p>
+  <a class="btn btn--primary btn--block" href="{% url 'accounts:login' %}">Sign in</a>
+</div>
+{% endblock %}

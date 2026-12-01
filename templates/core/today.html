@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% now "l j F" %}</h1><p>{% if request.user.first_name %}Hello {{ request.user.first_name }}.{% endif %}{% if SCHOOL.is_sample %} <span class="sample-flag">Sample school with made-up people, for demonstration</span>{% endif %}</p></div>
+{% if IS_STAFF or IS_BURSAR %}<form class="quick-search" method="get" action="{% url 'schools:student_search' %}" role="search"><label class="sr-only" for="qs">Find a student</label><input id="qs" type="search" name="q" placeholder="Find a student" autocomplete="off"><button class="btn" type="submit" aria-label="Search">{% icon "search" %}</button></form>{% endif %}</div>
+
+{% if notices %}
+<section>
+  <div class="page"><ul class="lines">{% for r in notices %}<li class="line line--link"><span class="icon-tile">{% icon "megaphone" %}</span><div class="line__body"><a class="line__title" href="{{ r.announcement.get_absolute_url }}">{{ r.announcement.title }}</a><div class="line__meta">{{ r.announcement.author }}, {{ r.announcement.created_at|date:"j M" }}</div><div class="row">{% if r.announcement.requires_ack and not r.acknowledged_at %}<span class="chip chip--red">Please acknowledge</span>{% else %}<span class="chip chip--blue">New</span>{% endif %}</div></div>{% icon "chevron-right" %}</li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+{% if unread_threads %}
+<section class="section"><div class="page"><ul class="lines">{% for th in unread_threads %}<li class="line line--link"><span class="icon-tile">{% icon "message-circle" %}</span><div class="line__body"><a class="line__title" href="{{ th.get_absolute_url }}">{{ th.subject }}</a><div class="line__meta">New message about {{ th.student }}</div></div>{% icon "chevron-right" %}</li>{% endfor %}</ul></div></section>
+{% endif %}
+
+{% if admin %}
+<div class="stats{% if notices or unread_threads %} section{% endif %}">
+  <a class="stat" href="{% url 'schools:student_search' %}"><div class="stat__value">{{ admin.student }}</div><div class="stat__label">Students</div></a>
+  {% if admin.is_admin %}<a class="stat" href="{% url 'attendance:overview' %}"><div class="stat__value">{{ admin.registers }} / {{ admin.classes }}</div><div class="stat__label">Registers taken today{% if admin.away %}, {{ admin.away }} away or late{% endif %}</div></a>
+  <a class="stat" href="{% url 'schools:approvals' %}"><div class="stat__value">{{ admin.approvals }}</div><div class="stat__label">Waiting for approval</div></a>{% endif %}
+  <a class="stat" href="{% url 'fees:pending' %}"><div class="stat__value">{{ admin.payments_waiting }}</div><div class="stat__label">Payments to confirm</div></a>
+</div>
+{% if admin.is_admin and not teacher %}
+<section class="section">
+  <div class="section__head"><h2>Classes</h2><a class="small" href="{% url 'schools:classes' %}">All {{ admin.classes }} classes</a></div>
+  <div class="page"><ul class="lines">{% for c in admin.class_list %}<li class="line line--link"><div class="line__body"><a class="line__title" href="{{ c.get_absolute_url }}">{{ c.name }}</a><div class="line__meta">{% for t in c.teachers.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% empty %}No teacher yet{% endfor %}</div></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty"><strong>No classes yet</strong><a href="{% url 'schools:class_create' %}">Create the first class</a>, then invite teachers from People.</li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+{% if not admin.is_admin %}
+<div class="split section">
+  <section>
+    <div class="section__head"><h2>Payments to confirm</h2><a class="small" href="{% url 'fees:pending' %}">All</a></div>
+    <div class="page"><ul class="lines">{% for p in admin.pending_list %}<li class="line line--link"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><a class="line__title" href="{% url 'fees:pending' %}">{{ p.student }}: {{ p.currency }} {{ p.amount }}</a><div class="line__meta">{{ p.get_method_display }}{% if p.reference %}, ref {{ p.reference }}{% endif %}, paid {{ p.paid_on|date:"j M" }}</div></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty"><strong>Nothing waiting</strong>When a family reports a payment, it shows here for you to check and confirm.</li>{% endfor %}</ul></div>
+  </section>
+  <aside>
+    <div class="section__head"><h2>Recently confirmed</h2><a class="small" href="{% url 'fees:home' %}">Fees</a></div>
+    <div class="page"><ul class="lines">{% for p in admin.recent_list %}<li class="line line--link"><span class="icon-tile">{% icon "receipt" %}</span><div class="line__body"><a class="line__title" href="{{ p.get_absolute_url }}">{{ p.currency }} {{ p.amount }}</a><div class="line__meta">{{ p.student }}, {{ p.receipt_label }}</div></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty"><strong>No receipts yet</strong>Confirmed payments and their receipt numbers appear here.</li>{% endfor %}</ul></div>
+  </aside>
+</div>
+{% endif %}
+{% endif %}
+
+{% if teacher %}
+<div class="stats section">
+  <a class="stat" href="{% url 'learning:marking' %}"><div class="stat__value">{{ teacher.to_mark_count|add:teacher.written_count }}</div><div class="stat__label">To mark</div></a>
+  <a class="stat" href="{% url 'schools:approvals' %}"><div class="stat__value">{{ teacher.approvals }}</div><div class="stat__label">Waiting for approval</div></a>
+</div>
+<div class="split section">
+  <section>
+    <div class="section__head"><h2>Marking queue</h2><a class="small" href="{% url 'learning:marking' %}">All marking</a></div>
+    <div class="page page--margin"><ul class="lines">
+    {% for s in teacher.to_mark %}<li class="line line--link"><div class="line__margin"><strong>{{ s.submitted_at|date:"j M" }}</strong>{{ s.submitted_at|date:"H:i" }}</div><div class="line__body"><a class="line__title" href="{% url 'learning:submission_mark' s.pk %}">{{ s.student }}</a><div class="line__meta">{{ s.homework.title }}, {{ s.homework.school_class.name }}</div></div>{% icon "chevron-right" %}</li>
+    {% empty %}<li class="empty"><strong>Nothing to mark</strong>Handed-in work lands here, oldest first.</li>{% endfor %}
+    </ul></div>
+    {% if teacher.upcoming %}
+    <div class="section__head section"><h2>Homework this week</h2></div>
+    <div class="page page--margin"><ul class="lines">{% for h in teacher.upcoming %}<li class="line line--link"><div class="line__margin"><strong>{{ h.due_at|date:"j M" }}</strong>{{ h.due_at|date:"D" }}</div><div class="line__body"><a class="line__title" href="{{ h.get_absolute_url }}">{{ h.title }}</a><div class="line__meta">{{ h.school_class.name }}</div></div><span class="chip">{{ h.n_in }} handed in</span></li>{% endfor %}</ul></div>
+    {% endif %}
+  </section>
+  <aside class="stack-l">
+    {% if teacher.lessons %}
+    <section><div class="section__head"><h2>Today's lessons</h2></div>
+      <div class="page"><ul class="lines">{% for s in teacher.lessons %}<li class="line"><div class="lesson__time">{{ s.starts|time:"H:i" }}–{{ s.ends|time:"H:i" }}</div><div class="line__body"><span class="line__title">{{ s.school_class.name }}</span>{% if s.room %}<div class="line__meta">{{ s.room }}</div>{% endif %}</div></li>{% endfor %}</ul></div></section>
+    {% endif %}
+    <section><div class="section__head"><h2>Your classes</h2></div>
+      <div class="page"><ul class="lines">{% for row in teacher.classes %}<li class="line"><div class="line__body"><a class="line__title" href="{{ row.klass.get_absolute_url }}">{{ row.klass.name }}</a><div class="line__meta">Class code {{ row.klass.code }}</div></div>
+        <a class="btn btn--small{% if not row.register_taken %} btn--primary{% endif %}" href="{% url 'attendance:register' row.klass.pk %}">{% if row.register_taken %}{% icon "check" %}Register{% else %}Take register{% endif %}</a></li>{% endfor %}</ul></div></section>
+    {% if teacher.to_release %}
+    <section><div class="section__head"><h2>Results to release</h2></div>
+      <div class="page"><ul class="lines">{% for e in teacher.to_release %}<li class="line line--link"><div class="line__body"><a class="line__title" href="{{ e.get_absolute_url }}">{{ e.title }}</a><div class="line__meta">{{ e.school_class.name }}</div></div>{% icon "chevron-right" %}</li>{% endfor %}</ul></div></section>
+    {% endif %}
+  </aside>
+</div>
+{% elif IS_TEACHER and not admin %}
+<div class="page section"><div class="empty"><strong>You don't have a class yet</strong><a href="{% url 'schools:class_create' %}">Create your first class</a>, or ask the school admin to add you to one.</div></div>
+{% endif %}
+
+{% if student %}
+{% with t=student is_self=True who=request.user fees=student_fees %}{% include "core/_student_today.html" %}{% endwith %}
+{% endif %}
+
+{% if child %}
+{% if kids|length > 1 %}<nav class="kids section" aria-label="Choose a child">{% for k in kids %}<a class="kid" href="?child={{ k.pk }}"{% if k.pk == child.pk %} aria-current="true"{% endif %}>{% avatar k "sm" %}{{ k.first_name }}</a>{% endfor %}</nav>{% else %}<h2 class="section">{{ child.first_name }}</h2>{% endif %}
+{% with t=child_today is_self=False who=child fees=child_fees %}{% include "core/_student_today.html" %}{% endwith %}
+<div class="btn-row section"><a class="btn" href="{% url 'schools:student_detail' child.pk %}">{% icon "user" %}{{ child.first_name }}'s profile</a><a class="btn" href="{% url 'assessments:progress' %}?student={{ child.pk }}">{% icon "trending-up" %}Progress</a><a class="btn" href="{% url 'comms:thread_create' %}?student={{ child.pk }}">{% icon "message-circle" %}Message a teacher</a></div>
+{% endif %}
+
+{% if pending.enrollments or pending.links %}
+<section class="section"><div class="section__head"><h2>Waiting for approval</h2></div>
+  <div class="page"><ul class="lines">
+  {% for e in pending.enrollments %}<li class="line"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><span class="line__title">{% if e.student != request.user %}{{ e.student.first_name }}: {% endif %}{{ e.school_class.name }}</span><div class="line__meta">{{ e.school_class.school }}</div></div></li>{% endfor %}
+  {% for l in pending.links %}<li class="line"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><span class="line__title">Following {{ l.student }}</span><div class="line__meta">{{ l.school }}</div></div></li>{% endfor %}
+  </ul></div>
+</section>
+{% endif %}
+{% endblock %}

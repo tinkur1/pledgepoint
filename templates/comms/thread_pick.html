@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}New message{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Which child is this about?</h1></div>
+<div class="page"><ul class="lines">{% for k in kids %}<li class="line line--link">{% avatar k %}<div class="line__body"><a class="line__title" href="?student={{ k.pk }}">{{ k }}</a></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty">Once the school confirms you can follow your child, you can message their teachers. <a href="{% url 'accounts:add_child' %}">Add a child</a></li>{% endfor %}</ul></div>
+{% endblock %}

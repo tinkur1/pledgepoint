@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Students</h1><p>{% if IS_ADMIN or IS_BURSAR %}Everyone at {{ SCHOOL.name }}.{% else %}Students in your classes.{% endif %} {{ total }} match{{ total|pluralize:"es" }}.</p></div></div>
+<form class="filters" method="get" role="search">
+  <div class="field grow"><label for="q">Search by name or email</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="e.g. Rudo or Chikwanha" autocomplete="off"></div>
+  <div class="field"><label for="f-class">Class</label><select id="f-class" name="class"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.pk }}"{% if cls == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  {% if levels|length > 1 %}<div class="field"><label for="f-level">Level</label><select id="f-level" name="level"><option value="">All levels</option>{% for lv in levels %}<option value="{{ lv }}"{% if level == lv %} selected{% endif %}>{{ lv }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="filters__go"><button class="btn btn--primary" type="submit">{% icon "search" %}Search</button>{% if q or cls or level %}<a class="btn" href="{% url 'schools:student_search' %}">Clear</a>{% endif %}</div>
+</form>
+<div class="page section"><ul class="lines">
+{% for r in rows %}
+  <li class="line line--link">{% avatar r.student "sm" %}
+    <div class="line__body"><a class="line__title" href="{% if IS_BURSAR and not IS_STAFF %}{% url 'fees:statement' r.student.pk %}{% else %}{% url 'schools:student_detail' r.student.pk %}{% endif %}">{{ r.student }}</a>
+      <div class="line__meta">{{ r.classes|join:", "|default:"No current classes" }}</div></div>{% icon "chevron-right" %}</li>
+{% empty %}
+  <li class="empty"><strong>No students found</strong>{% if q %}Check the spelling, or search by first name or surname only.{% else %}Students appear here once they're approved into a class.{% endif %}</li>
+{% endfor %}
+</ul></div>
+{% include "includes/pager.html" %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load pp %}{% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<fieldset class="field"><legend>How was it paid?</legend><div class="choices">{% for r in form.method %}<label class="choice">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>{{ form.method.errors }}</fieldset>
+<div class="row">{% with field=form.amount %}<div class="grow">{% include "includes/field.html" %}</div>{% endwith %}{% with field=form.currency %}<div class="field-currency">{% include "includes/field.html" %}</div>{% endwith %}</div>
+{% with field=form.paid_on %}{% include "includes/field.html" %}{% endwith %}
+{% with field=form.reference %}{% include "includes/field.html" %}{% endwith %}
+{% with field=form.for_charge %}{% include "includes/field.html" %}{% endwith %}
+{% with field=form.proof %}{% include "includes/field.html" %}{% endwith %}
+{% with field=form.note %}{% include "includes/field.html" %}{% endwith %}

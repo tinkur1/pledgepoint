@@ -1,0 +1,85 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.subject }}</a>
+<div class="page-head">
+  <div><h1>{{ exam.title }}</h1>
+    <p>{{ exam.get_kind_display }}{% if exam.is_online %}, {{ exam.questions.count }} question{{ exam.questions.count|pluralize }}, {{ exam.total_marks }} mark{{ exam.total_marks|pluralize }}{% else %}, out of {{ exam.out_of }}{% endif %}{% if exam.time_limit_minutes %}, {{ exam.time_limit_minutes }} minutes{% endif %}{% if exam.closes_at %}. Closes {{ exam.closes_at|date:"D d M H:i" }}{% endif %}</p></div>
+  {% if manage %}
+  <div class="btn-row">
+    <a class="btn" href="{% url 'assessments:exam_edit' exam.pk %}">{% icon "pencil" %}Edit</a>
+    {% if exam.is_online %}<form method="post" action="{% url 'assessments:exam_publish' exam.pk %}">{% csrf_token %}<button class="btn {% if not exam.is_published %}btn--primary{% endif %}" type="submit">{% if exam.is_published %}Hide from students{% else %}Publish{% endif %}</button></form>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if exam.instructions %}<div class="panel section">{{ exam.instructions|linebreaksbr }}</div>{% endif %}
+
+{% if manage %}
+  {% if exam.kind != "practice" %}
+  <div class="stats section">
+    {% if exam.is_online %}<div class="stat"><div class="stat__value">{{ n_attempts }} / {{ n_students }}</div><div class="stat__label">Have sat it</div></div>
+    <div class="stat"><div class="stat__value">{{ to_mark }}</div><div class="stat__label">Written answers to mark</div></div>{% endif %}
+    <div class="stat"><div class="stat__value">{% if average is not None %}{{ average }}%{% else %}–{% endif %}</div><div class="stat__label">Class average</div></div>
+    <div class="stat"><div class="stat__value">{% if exam.results_released %}Released{% else %}Not yet{% endif %}</div><div class="stat__label">Results</div></div>
+  </div>
+  <div class="btn-row section">
+    <a class="btn btn--primary" href="{% url 'assessments:results_entry' exam.pk %}">{% icon "list-checks" %}Marks and areas of improvement</a>
+    {% if not exam.results_released %}<form method="post" action="{% url 'assessments:release' exam.pk %}">{% csrf_token %}<button class="btn" type="submit" data-confirm="Release results? Each student and their Family Circle is notified at the same moment.">{% icon "send" %}Release results</button></form>{% endif %}
+  </div>
+  {% else %}
+  <div class="stats section"><div class="stat"><div class="stat__value">{{ n_attempts }}</div><div class="stat__label">Practice attempts so far</div></div></div>
+  {% endif %}
+
+  {% if topic_summary %}
+  <section class="section"><div class="section__head"><h2>How the class did by topic</h2></div>
+    <div class="panel">{% for t in topic_summary %}<div class="topic-row"><span>{{ t.name }}</span><div class="bar {% if t.percent >= 70 %}bar--good{% elif t.percent >= 50 %}bar--mid{% else %}bar--low{% endif %}"><span style="width: {{ t.percent }}%"></span></div><span class="small">{{ t.percent }}%</span></div>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if exam.is_online %}
+  <section class="section">
+    <div class="section__head"><h2>Questions</h2><a class="btn btn--small" href="{% url 'assessments:question_add' exam.pk %}">{% icon "plus" %}Add question</a></div>
+    <div class="page"><ol class="lines">
+    {% for q in questions %}
+      <li class="line"><div class="line__body"><span class="line__title">{{ forloop.counter }}. {{ q.prompt|truncatechars:140 }}</span>
+        <div class="line__meta">{{ q.get_type_display|cut:" (marked automatically)"|cut:" (marked automatically if it matches)"|cut:" (teacher marks)" }}, {{ q.marks }} mark{{ q.marks|pluralize }}{% if q.topic %}, {{ q.topic.name }}{% endif %}</div></div>
+        <div class="line__end"><a class="btn btn--small" href="{% url 'assessments:question_edit' exam.pk q.pk %}">Edit</a>
+        <form method="post" action="{% url 'assessments:question_delete' exam.pk q.pk %}">{% csrf_token %}<button class="btn btn--small btn--danger" data-confirm="Delete this question?">Delete</button></form></div></li>
+    {% empty %}<li class="empty"><strong>No questions yet</strong>Multiple-choice and short answers are marked automatically. Written answers come to your Marking page.</li>{% endfor %}
+    </ol></div>
+  </section>
+  {% endif %}
+{% endif %}
+
+{% if my_attempts is not None %}
+  {% if just_handed %}{% with tick_title="Handed in" tick_text="Your results appear when your teacher releases them." %}{% include "learning/_tick.html" %}{% endwith %}{% endif %}
+  {% if my_result %}
+  <section class="panel section stack">
+    <div class="row">{% ring my_result.percent 80 8 %}<div><div class="timeline__value">{% if my_result.absent %}Absent{% else %}{{ my_result.mark|floatformat:"-1" }} / {{ my_result.out_of }}{% endif %}</div><div class="muted small">Released {{ exam.released_at|date:"d M" }}</div></div></div>
+    {% if my_result.improvement_comment or my_result.improvement_topics.all %}<div class="comment"><strong>Areas of improvement</strong>{% if my_result.improvement_topics.all %}<div class="row">{% for t in my_result.improvement_topics.all %}<span class="chip chip--red">{{ t.name }}</span>{% endfor %}</div>{% endif %}{% if my_result.improvement_comment %}<p>{{ my_result.improvement_comment|linebreaksbr }}</p>{% endif %}</div>{% endif %}
+    <a class="btn" href="{% url 'assessments:progress' %}?class={{ klass.pk }}">{% icon "target" %}Open my Fix-It Plan</a>
+  </section>
+  {% endif %}
+  {% if open_attempt %}
+    <a class="btn btn--primary section" href="{% url 'assessments:take' exam.pk %}">{% icon "play" %}Continue</a>
+  {% elif can_start %}
+    <a class="btn btn--primary section" href="{% url 'assessments:take' exam.pk %}">{% icon "play" %}{% if exam.kind == "practice" and my_attempts %}Practise again{% else %}Start{% endif %}</a>
+  {% elif exam.is_online and not my_attempts %}
+    <p class="muted section">{% if exam.opens_at and exam.opens_at > now %}Opens {{ exam.opens_at|date:"D d M H:i" }}.{% else %}This paper is closed.{% endif %}</p>
+  {% endif %}
+  {% if exam.kind == "practice" and my_attempts %}
+  <section class="section"><div class="section__head"><h2>Your attempts</h2></div>
+    <div class="page"><ul class="lines">{% for a in my_attempts %}{% if a.submitted_at %}<li class="line line--link">{% ring a.percent 44 5 %}<div class="line__body"><a class="line__title" href="{% url 'assessments:attempt_result' a.pk %}">{{ a.submitted_at|date:"D d M H:i" }}</a><div class="line__meta">{{ a.score|floatformat:"-1" }} / {{ a.max_score }}{% if a.needs_marking %}, written answers waiting for your teacher{% endif %}</div></div>{% icon "chevron-right" %}</li>{% endif %}{% endfor %}</ul></div>
+  </section>
+  {% endif %}
+{% endif %}
+
+{% if kids %}
+<section class="section"><div class="section__head"><h2>Your {{ kids|length|pluralize:"child,children" }}</h2></div>
+  <div class="page"><ul class="lines">{% for k in kids %}<li class="line">{% avatar k.student "sm" %}<div class="line__body"><span class="line__title">{{ k.student }}</span>
+  <div class="line__meta">{% if k.result %}{% if k.result.absent %}Absent{% else %}{{ k.result.mark|floatformat:"-1" }} / {{ k.result.out_of }} ({{ k.result.percent }}%){% endif %}{% elif exam.kind == "practice" %}{{ k.attempts }} practice attempt{{ k.attempts|pluralize }}{% elif k.attempts %}Sat the paper. Results not released yet{% else %}Not sat yet{% endif %}</div>
+  {% if k.result.improvement_comment %}<div class="comment">{{ k.result.improvement_comment|linebreaksbr }}</div>{% endif %}</div>
+  <a class="btn btn--small" href="{% url 'assessments:progress' %}?student={{ k.student.pk }}&class={{ klass.pk }}">Progress</a></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+{% endblock %}

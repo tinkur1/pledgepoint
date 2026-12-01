@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Payments to confirm{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:home' %}">{% icon "chevron-left" %}Fees</a>
+<div class="page-head"><div><h1>Payments to confirm</h1><p>Check each one against your EcoCash statement, bank statement or cash book before confirming. Oldest first.</p></div></div>
+{% for p in items %}
+<section class="panel stack section">
+  <div class="row row--between"><div><h2>{{ p.currency }} {{ p.amount|floatformat:2 }}</h2><p class="muted">For <a href="{% url 'fees:statement' p.student.pk %}">{{ p.student }}</a>. Reported by {{ p.submitted_by }} on {{ p.created_at|date:"j M, H:i" }}</p></div><span class="chip chip--amber">Waiting</span></div>
+  <dl class="facts"><div><dt>Method</dt><dd>{{ p.get_method_display }}</dd></div><div><dt>Reference</dt><dd>{{ p.reference|default:"None given" }}</dd></div><div><dt>Date paid</dt><dd>{{ p.paid_on|date:"j M Y" }}</dd></div>{% if p.for_charge %}<div><dt>For</dt><dd>{{ p.for_charge.title }}</dd></div>{% endif %}{% if p.note %}<div><dt>Note</dt><dd>{{ p.note }}</dd></div>{% endif %}</dl>
+  {% if p.proof %}<a class="chip" href="{% url 'core:file' 'proof' p.pk %}" target="_blank" rel="noopener">{% icon "paperclip" %}View proof of payment</a>{% endif %}
+  <form class="btn-row" method="post">{% csrf_token %}<input type="hidden" name="pk" value="{{ p.pk }}">
+    <button class="btn btn--primary" name="decision" value="confirm">{% icon "check" %}Confirm and issue receipt</button>
+    <label class="sr-only" for="reason-{{ p.pk }}">Why it can't be confirmed</label><input class="grow" id="reason-{{ p.pk }}" type="text" name="reason" placeholder="If it can't be confirmed, say why">
+    <button class="btn" name="decision" value="reject">Can't confirm</button>
+  </form>
+</section>
+{% empty %}
+<div class="page"><div class="empty"><strong>All checked</strong>Payments families report appear here.</div></div>
+{% endfor %}
+{% endblock %}

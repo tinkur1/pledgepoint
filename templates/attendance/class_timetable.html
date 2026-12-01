@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Timetable: {{ klass.name }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.name }}</a>
+<div class="page-head"><div><h1>Lesson times</h1><p>When {{ klass.name }} meets each week. Students and families see these on their timetable.</p></div></div>
+<div class="page"><ul class="lines">{% for s in slots %}<li class="line"><div class="line__body"><span class="line__title">{{ s.get_day_display }}, {{ s.starts|time:"H:i" }} to {{ s.ends|time:"H:i" }}</span>{% if s.room %}<div class="line__meta">{{ s.room }}</div>{% endif %}</div>
+<form method="post">{% csrf_token %}<button class="btn btn--small btn--danger" name="delete" value="{{ s.pk }}">Remove</button></form></li>{% empty %}<li class="empty">No lesson times yet.</li>{% endfor %}</ul></div>
+<form class="form panel section" method="post" novalidate>{% csrf_token %}<h2>Add a lesson</h2>{% include "includes/form.html" %}<div><button class="btn btn--primary" type="submit">{% icon "plus" %}Add</button></div></form>
+{% endblock %}

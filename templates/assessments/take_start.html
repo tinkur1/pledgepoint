@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ exam.get_absolute_url }}">{% icon "chevron-left" %}{{ exam.title }}</a>
+<div class="page-head"><div><h1>Ready?</h1><p>{{ exam.title }}: {{ exam.questions.count }} question{{ exam.questions.count|pluralize }}, {{ exam.total_marks }} mark{{ exam.total_marks|pluralize }}.</p></div></div>
+<div class="panel stack">
+  {% if exam.time_limit_minutes %}<p>{% icon "timer" %} You have <strong>{{ exam.time_limit_minutes }} minutes</strong> once you start. The paper is handed in automatically when time runs out.</p>{% endif %}
+  {% if exam.kind == "class_mock" %}<p>You can sit this mock once. Results appear when your teacher releases them.</p>{% else %}<p>Practise as often as you like. You'll see the answers as soon as you finish.</p>{% endif %}
+  <form method="post">{% csrf_token %}<button class="btn btn--primary btn--block" type="submit">{% icon "play" %}Start</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load pp %}<section class="panel stack">
+  <h2>How to pay {{ SCHOOL.name }}</h2>
+  {% if SCHOOL.ecocash_details %}<div><strong>EcoCash</strong><p class="muted">{{ SCHOOL.ecocash_details }}</p></div>{% endif %}
+  {% if SCHOOL.bank_details %}<div><strong>Bank transfer</strong><p class="muted">{{ SCHOOL.bank_details|linebreaksbr }}</p></div>{% endif %}
+  {% if SCHOOL.cash_details %}<div><strong>Cash</strong><p class="muted">{{ SCHOOL.cash_details }}</p></div>{% endif %}
+  {% if SCHOOL.online_payment_link %}<div><strong>Online</strong><p><a class="btn" href="{{ SCHOOL.online_payment_link }}" target="_blank" rel="noopener noreferrer">{% icon "banknote" %}Pay online on the school's payment page</a></p></div>{% endif %}
+  {% if not SCHOOL.ecocash_details and not SCHOOL.bank_details and not SCHOOL.cash_details and not SCHOOL.online_payment_link %}<p class="muted">The school hasn't added its payment details yet. Ask the bursar's office how to pay.</p>{% endif %}
+  <p class="small muted">Use your child's name as the reference. After paying, tap "I've paid" so the school can match and confirm it.</p>
+</section>

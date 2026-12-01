@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Payment{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:statement' p.student.pk %}">{% icon "chevron-left" %}{{ p.student }}</a>
+{% if p.status == "confirmed" %}{% with tick_title="Payment confirmed" tick_text=p.receipt_label %}{% include "learning/_tick.html" %}{% endwith %}{% endif %}
+<div class="page-head section"><div><h1>{{ p.currency }} {{ p.amount|floatformat:2 }}</h1><p>{{ p.get_status_display }}{% if p.status == "rejected" and p.rejection_reason %}: {{ p.rejection_reason }}{% endif %}</p></div>
+{% if p.status == "confirmed" %}<a class="btn btn--primary" href="{% url 'fees:receipt_pdf' p.pk %}">{% icon "file-down" %}Receipt (PDF)</a>{% endif %}</div>
+<dl class="facts panel"><div><dt>For</dt><dd>{{ p.student }}{% if p.for_charge %}: {{ p.for_charge.title }}{% endif %}</dd></div><div><dt>Method</dt><dd>{{ p.get_method_display }}</dd></div><div><dt>Reference</dt><dd>{{ p.reference|default:"None" }}</dd></div><div><dt>Date paid</dt><dd>{{ p.paid_on|date:"j F Y" }}</dd></div>{% if p.receipt_no %}<div><dt>Receipt</dt><dd>{{ p.receipt_label }}, confirmed {{ p.confirmed_at|date:"j M Y" }} by {{ p.confirmed_by }}</dd></div>{% endif %}</dl>
+{% if p.proof %}<p class="section"><a class="chip" href="{% url 'core:file' 'proof' p.pk %}" target="_blank" rel="noopener">{% icon "paperclip" %}Proof of payment</a></p>{% endif %}
+{% if p.status == "rejected" %}<p class="section"><a class="btn" href="{% url 'fees:pay' p.student.pk %}">Report the payment again</a></p>{% endif %}
+{% endblock %}

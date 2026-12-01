@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Welcome{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h1><p>You're not part of a school yet.</p></div></div>
+{% if pending.enrollments or pending.links %}
+<section><div class="section__head"><h2>Waiting for approval</h2></div>
+  <div class="page"><ul class="lines">
+  {% for e in pending.enrollments %}<li class="line"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><span class="line__title">{% if e.student != request.user %}{{ e.student }}: {% endif %}{{ e.school_class.name }}</span><div class="line__meta">{{ e.school_class.school }}. The teacher will approve it; you'll get a notification.</div></div></li>{% endfor %}
+  {% for l in pending.links %}<li class="line"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><span class="line__title">Following {{ l.student }}</span><div class="line__meta">{{ l.school }}. The school will confirm.</div></div></li>{% endfor %}
+  </ul></div>
+</section>
+{% endif %}
+<div class="btn-row section"><a class="btn btn--primary" href="{% url 'accounts:join_student' %}">Join a class as a student</a><a class="btn" href="{% url 'accounts:add_child' %}">Add my child</a></div>
+{% endblock %}

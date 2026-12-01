@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ student }}{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+{% if staff %}<a class="crumb" href="{% url 'schools:student_search' %}">{% icon "chevron-left" %}Students</a>{% endif %}
+<div class="page-head">
+  <div class="row">{% avatar student "lg" %}<div><h1>{{ student }}</h1><p>{% for c in classes %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% empty %}No current classes{% endfor %}</p></div></div>
+</div>
+<div class="btn-row">
+  {% if full %}<a class="btn" href="{% url 'assessments:progress' %}?student={{ student.pk }}">{% icon "trending-up" %}Progress</a>
+  <a class="btn" href="{% url 'assessments:report_pdf' student.pk %}">{% icon "file-down" %}Report card (PDF)</a>{% endif %}
+  {% if fees_ok %}<a class="btn" href="{% url 'fees:statement' student.pk %}">{% icon "wallet" %}Fees</a>{% endif %}
+  {% if staff %}<a class="btn" href="{% url 'comms:thread_create' %}?student={{ student.pk }}">{% icon "message-circle" %}Message family</a>{% endif %}
+</div>
+
+{% if fees_ok and balances %}
+<section class="section">
+  <div class="section__head"><h2>Fees</h2><a class="small" href="{% url 'fees:statement' student.pk %}">Statement</a></div>
+  <div class="stats">{% for b in balances %}<div class="stat"><div class="stat__value">{{ b.currency }} {{ b.balance|floatformat:2 }}</div><div class="stat__label">{% if b.balance > 0 %}Owed{% elif b.balance < 0 %}In credit{% else %}Fully paid{% endif %}{% if b.pending %}, {{ b.currency }} {{ b.pending|floatformat:2 }} waiting to be confirmed{% endif %}</div></div>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if full %}
+<section class="section">
+  <div class="section__head"><h2>Attendance{% if term %} <span class="muted light small">{{ term.name }}</span>{% endif %}</h2></div>
+  {% if attendance.total %}
+  <div class="stats">
+    <div class="stat"><div class="stat__value">{{ attendance.percent }}%</div><div class="stat__label">Attended</div></div>
+    <div class="stat"><div class="stat__value">{{ attendance.absent }}</div><div class="stat__label">Absent</div></div>
+    <div class="stat"><div class="stat__value">{{ attendance.late }}</div><div class="stat__label">Late</div></div>
+    <div class="stat"><div class="stat__value">{{ attendance.excused }}</div><div class="stat__label">Absent with permission</div></div>
+  </div>
+  {% if attendance.recent_absences %}<div class="page section"><ul class="lines">{% for m in attendance.recent_absences %}<li class="line"><div class="line__body"><span class="line__title">{{ m.get_status_display }}</span><div class="line__meta">{{ m.register.date|date:"l j F" }}, {{ m.register.school_class.name }}{% if m.note %}. {{ m.note }}{% endif %}</div></div></li>{% endfor %}</ul></div>{% endif %}
+  {% else %}<p class="muted">No registers recorded yet this term.</p>{% endif %}
+</section>
+
+<section class="section">
+  <div class="section__head"><h2>Sport, clubs, leadership and awards</h2>{% if staff %}<a class="btn btn--small" href="{% url 'records:activity_add' student.pk %}">{% icon "plus" %}Add</a>{% endif %}</div>
+  {% for label, items in groups %}{% if items %}
+  <h3 class="section">{{ label }}</h3>
+  <div class="page"><ul class="lines">
+    {% for a in items %}<li class="line"><span class="icon-tile">{% if a.kind == "award" %}{% icon "trophy" %}{% elif a.kind == "leadership" %}{% icon "shield-check" %}{% elif a.kind == "sport" %}{% icon "medal" %}{% else %}{% icon "users" %}{% endif %}</span>
+      <div class="line__body"><span class="line__title">{{ a.title }}</span><div class="line__meta">{% if a.detail %}{{ a.detail }}. {% endif %}{% if a.term %}{{ a.term.name }}{% else %}{{ a.year }}{% endif %}</div></div>
+      {% if staff %}<form method="post" action="{% url 'records:activity_delete' a.pk %}">{% csrf_token %}<button class="btn btn--small btn--danger" data-confirm="Remove {{ a.title }}?">Remove</button></form>{% endif %}</li>{% endfor %}
+  </ul></div>
+  {% endif %}{% endfor %}
+  {% if not groups.0.1 and not groups.1.1 and not groups.2.1 and not groups.3.1 %}<div class="page"><div class="empty">{% if staff %}Nothing recorded yet. Add teams, clubs, roles such as class monitor or prefect, and awards with the term and year.{% else %}Nothing recorded yet. Teachers add sport, clubs, leadership roles and awards here.{% endif %}</div></div>{% endif %}
+</section>
+{% endif %}
+
+{% if staff %}
+<section class="section">
+  <div class="section__head"><h2>Family Circle</h2></div>
+  <div class="page"><ul class="lines">
+  {% for l in links %}
+    <li class="line">{% avatar l.guardian %}<div class="line__body"><span class="line__title">{{ l.guardian }}{% if l.relationship %}, {{ l.relationship }}{% endif %}</span>
+      <div class="line__meta">{{ l.guardian.email }}{% if l.guardian.phone %}, {{ l.guardian.phone }}{% endif %}</div></div>
+      <div class="line__end">{% if l.status == "active" %}<span class="chip chip--green">Following</span>
+        <form method="post" action="{% url 'schools:remove_link' l.pk %}">{% csrf_token %}<button class="btn btn--small btn--danger" data-confirm="Stop {{ l.guardian }} following {{ student.first_name }}?">Remove</button></form>
+        {% else %}<span class="chip">{{ l.get_status_display }}</span>{% endif %}</div></li>
+  {% empty %}<li class="empty">Nobody follows {{ student.first_name }} yet. Invite family from the class People page.</li>{% endfor %}
+  </ul></div>
+</section>
+{% endif %}
+{% endblock %}

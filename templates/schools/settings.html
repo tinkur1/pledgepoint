@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}School settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ SCHOOL.name }}</h1><p>School code for families: <span class="code-box">{{ SCHOOL.code }}</span></p></div></div>
+<div class="split">
+  <form class="form panel" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="settings"><h2>School details</h2>{% include "includes/form.html" %}<div><button class="btn btn--primary" type="submit">Save</button></div></form>
+  <aside class="stack-l">
+    <section class="panel stack">
+      <h2>Grading scale</h2>
+      <p class="small muted">Your school's own scale for internal tests and mocks. Until you add one, results show percentages only.</p>
+      <ul class="lines">{% for b in bands %}<li class="line"><div class="line__body"><span class="line__title">{{ b.label }}</span><div class="line__meta">From {{ b.min_percent|floatformat:"-2" }}%</div></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_band"><button class="btn btn--small" name="pk" value="{{ b.pk }}">Remove</button></form></li>{% empty %}<li class="empty">No grades set.</li>{% endfor %}</ul>
+      <form class="form" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="band">{% with form=band_form %}{% include "includes/form.html" %}{% endwith %}<div><button class="btn" type="submit">Add grade</button></div></form>
+    </section>
+    <section class="panel stack">
+      <h2>Terms</h2>
+      <ul class="lines">{% for t in terms %}<li class="line"><div class="line__body"><span class="line__title">{{ t.name }}</span><div class="line__meta">{{ t.starts_on|date:"d M Y" }} to {{ t.ends_on|date:"d M Y" }}</div></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete_term"><button class="btn btn--small" name="pk" value="{{ t.pk }}">Remove</button></form></li>{% empty %}<li class="empty">No terms yet.</li>{% endfor %}</ul>
+      <form class="form" method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="term">{% with form=term_form %}{% include "includes/form.html" %}{% endwith %}<div><button class="btn" type="submit">Add term</button></div></form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

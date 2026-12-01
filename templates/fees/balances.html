@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Balances{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:home' %}">{% icon "chevron-left" %}Fees</a>
+<div class="page-head"><div><h1>Balances</h1><p>{{ page.paginator.count }} student{{ page.paginator.count|pluralize }}{% if owing %} owing{% endif %}.</p></div><a class="btn" href="?{% if qs %}{{ qs }}&amp;{% endif %}format=csv">{% icon "download" %}Download (CSV)</a></div>
+<form class="filters" method="get" role="search">
+  <div class="field grow"><label for="q">Search by name</label><input id="q" type="search" name="q" value="{{ q }}" autocomplete="off"></div>
+  <div class="field"><label for="f-class">Class</label><select id="f-class" name="class"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.pk }}"{% if cls == c.pk|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <label class="check filters__check"><input type="checkbox" name="owing" value="1"{% if owing %} checked{% endif %}><span>Only those who owe</span></label>
+  <div class="filters__go"><button class="btn btn--primary" type="submit">{% icon "search" %}Show</button></div>
+</form>
+<div class="table-wrap section"><table class="data">
+  <thead><tr><th scope="col">Student</th>{% for c in currencies %}<th scope="col">Balance {{ c }}</th>{% endfor %}<th scope="col"></th></tr></thead>
+  <tbody>{% for r in rows %}<tr><th scope="row"><a href="{% url 'fees:statement' r.student.pk %}">{{ r.student }}</a></th>{% for cur, v in r.bal %}<td class="nowrap">{% if v > 0 %}<strong>{{ v|floatformat:2 }}</strong>{% elif v < 0 %}{{ v|floatformat:2 }} (credit){% else %}<span class="muted">0.00</span>{% endif %}</td>{% endfor %}<td><a class="btn btn--small" href="{% url 'fees:record' r.student.pk %}">Record payment</a></td></tr>
+  {% empty %}<tr><td colspan="4">No students match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "includes/pager.html" %}
+{% endblock %}

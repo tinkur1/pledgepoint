@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Add to {{ student.first_name }}'s profile{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'schools:student_detail' student.pk %}">{% icon "chevron-left" %}{{ student }}</a>
+<div class="page-head"><div><h1>Add to {{ student.first_name }}'s profile</h1><p>Sport and clubs they take part in, roles such as class monitor or prefect, and awards. Families see these, and they appear on the report card.</p></div></div>
+<form class="form panel" method="post" novalidate>{% csrf_token %}{% include "includes/form.html" %}<div class="btn-row"><button class="btn btn--primary" type="submit">Add</button><a class="btn" href="{% url 'schools:student_detail' student.pk %}">Cancel</a></div></form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Fees{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fees</h1><p>Billing and payments for {{ SCHOOL.name }}.</p></div>
+<div class="btn-row"><a class="btn btn--primary" href="{% url 'fees:charge_new' %}">{% icon "plus" %}Bill students</a><a class="btn" href="{% url 'fees:balances' %}">{% icon "search" %}Balances</a><a class="btn" href="{% url 'fees:settings' %}">{% icon "settings" %}Payment details</a></div></div>
+{% for t in totals %}
+<section class="section">
+  <div class="section__head"><h2>{{ t.currency }}</h2></div>
+  <div class="stats">
+    <div class="stat"><div class="stat__value">{{ t.billed|floatformat:2 }}</div><div class="stat__label">Billed</div></div>
+    <div class="stat"><div class="stat__value">{{ t.paid|floatformat:2 }}</div><div class="stat__label">Paid and confirmed</div></div>
+    <div class="stat"><div class="stat__value">{{ t.outstanding|floatformat:2 }}</div><div class="stat__label">Outstanding</div></div>
+    <div class="stat"><div class="stat__value">{{ t.month|floatformat:2 }}</div><div class="stat__label">Collected this month</div></div>
+  </div>
+</section>
+{% endfor %}
+<div class="split section">
+  <section>
+    <div class="section__head"><h2>Waiting for you to confirm: {{ pending_count }}</h2>{% if pending_count %}<a class="small" href="{% url 'fees:pending' %}">Check payments</a>{% endif %}</div>
+    <div class="page"><ul class="lines">{% for p in pending %}<li class="line line--link"><span class="icon-tile">{% icon "clock" %}</span><div class="line__body"><a class="line__title" href="{% url 'fees:pending' %}">{{ p.student }}: {{ p.currency }} {{ p.amount|floatformat:2 }}</a><div class="line__meta">{{ p.get_method_display }}{% if p.reference %}, ref {{ p.reference }}{% endif %}, paid {{ p.paid_on|date:"j M" }}</div></div>{% icon "chevron-right" %}</li>{% empty %}<li class="empty">Nothing waiting. Payments families report appear here for you to check.</li>{% endfor %}</ul></div>
+  </section>
+  <aside>
+    <div class="section__head"><h2>Recently confirmed</h2></div>
+    <div class="page"><ul class="lines">{% for p in recent %}<li class="line line--link"><div class="line__body"><a class="line__title" href="{{ p.get_absolute_url }}">{{ p.currency }} {{ p.amount|floatformat:2 }}</a><div class="line__meta">{{ p.student }}, {{ p.get_method_display }}, {{ p.receipt_label }}</div></div></li>{% empty %}<li class="empty">No payments yet.</li>{% endfor %}</ul></div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+{% if kids|length > 1 %}<nav class="kids" aria-label="Choose a child">{% for k in kids %}<a class="kid" href="?student={{ k.pk }}"{% if student.pk == k.pk %} aria-current="true"{% endif %}>{% avatar k "sm" %}{{ k.first_name }}</a>{% endfor %}</nav>{% endif %}
+{% if not student %}
+  <div class="page-head"><h1>Progress</h1></div>
+  <div class="page"><div class="empty"><strong>Nothing to show yet</strong>Once the school approves your request, your child's results appear here. <a href="{% url 'accounts:add_child' %}">Add a child</a></div></div>
+{% else %}
+<div class="page-head"><div><h1>{% if student == request.user %}My progress{% else %}{{ student.first_name }}'s progress{% endif %}</h1><p>Class mocks and end-of-term results, with the topics to work on next.</p></div>
+<div class="btn-row">{% if single %}<a class="btn" href="?student={{ student.pk }}">All subjects</a>{% endif %}<a class="btn" href="{% url 'assessments:report_pdf' student.pk %}">{% icon "file-down" %}Report card (PDF)</a></div></div>
+{% for s in subjects %}
+<section class="section stack">
+  <div class="section__head"><h2>{{ s.klass.subject }} <span class="muted light small">{{ s.klass.name }}</span></h2>{% if s.grade %}<span class="chip chip--blue">Latest grade {{ s.grade }}</span>{% endif %}</div>
+  <div class="panel stack">
+    {% if s.timeline %}
+    <div class="row row--between">
+      <div class="timeline">{% for t in s.timeline %}<div class="timeline__step"><div class="timeline__label">{{ t.exam.title }}</div>
+        <div class="timeline__value{% if t.percent is None %} timeline__value--none{% endif %}">{% if t.result.absent %}Absent{% elif t.percent is not None %}{{ t.percent }}%{% else %}–{% endif %}</div>
+        <div class="tiny muted">{% if t.average is not None %}Class average {{ t.average }}%{% endif %}{% if t.position %}{% if t.average is not None %}<br>{% endif %}Position {{ t.position }} of {{ t.of }}{% endif %}{% if not t.exam.results_released %} Not released{% endif %}</div></div>{% endfor %}</div>
+      {% sparkline s.spark %}
+    </div>
+    {% with r=s.latest.result %}{% if r.improvement_comment or r.improvement_topics.all %}
+    <div class="comment"><strong>Areas of improvement</strong>, {{ r.exam.title }}{% if r.improvement_topics.all %}<div class="row">{% for t in r.improvement_topics.all %}<span class="chip chip--red">{{ t.name }}</span>{% endfor %}</div>{% endif %}{% if r.improvement_comment %}<p>{{ r.improvement_comment|linebreaksbr }}</p>{% endif %}<div class="comment__who">{{ r.updated_by|default:"Teacher" }}</div></div>
+    {% endif %}{% endwith %}
+    {% else %}<p class="muted">No released results yet.{% if s.practice_count %} {{ s.practice_count }} practice paper{{ s.practice_count|pluralize }} done.{% endif %}</p>{% endif %}
+  </div>
+
+  {% if s.fixit %}
+  <div class="fixit" aria-label="Fix-It Plan for {{ s.klass.subject }}">
+    <div class="fixit__item"><h3>{% icon "target" %} Fix-It Plan</h3><p class="small muted">From the teacher's areas of improvement and marked answers. A topic is ticked off after 75% or more in practice.</p></div>
+    {% for f in s.fixit %}
+    <div class="fixit__item">
+      <div class="row row--between"><strong>{{ f.topic.name }}</strong>{% if f.mastered %}<span class="chip chip--green">{% icon "check" %}Mastered</span>{% elif f.source == "teacher" %}<span class="chip chip--red">Teacher's focus</span>{% else %}<span class="chip chip--amber">{% widthratio f.ratio 1 100 %}% in marked answers</span>{% endif %}</div>
+      {% if f.practice and not f.mastered %}<div class="small muted">Since the last results: {% widthratio f.practice.ratio 1 100 %}% in practice</div>{% endif %}
+      <div class="fixit__links">
+        {% for item in f.library %}<a class="chip" href="{% if item.file %}{% url 'core:file' 'library' item.pk %}{% else %}{{ item.link }}{% endif %}">{% icon "book-open" %}{{ item.title }}</a>{% endfor %}
+        {% for p in f.papers %}<a class="chip chip--blue" href="{{ p.get_absolute_url }}">{% icon "rotate-ccw" %}Practise: {{ p.title }}</a>{% endfor %}
+        {% if not f.library and not f.papers %}<span class="small muted">No materials tagged with this topic yet. Ask your teacher.</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if s.topics %}
+  <details class="more"><summary>All topics from marked answers</summary>
+    <div class="panel">{% for t in s.topics %}<div class="topic-row"><span>{{ t.topic.name }}</span><div class="bar {% if t.ratio >= 0.7 %}bar--good{% elif t.ratio >= 0.5 %}bar--mid{% else %}bar--low{% endif %}"><span style="width: {% widthratio t.ratio 1 100 %}%"></span></div><span class="small">{% widthratio t.ratio 1 100 %}%</span></div>{% endfor %}</div>
+  </details>
+  {% endif %}
+</section>
+{% empty %}
+<div class="page"><div class="empty"><strong>No classes yet</strong>Results appear here once {% if student == request.user %}you're{% else %}{{ student.first_name }} is{% endif %} in a class.</div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

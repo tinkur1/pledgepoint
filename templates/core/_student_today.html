@@ -1,0 +1,45 @@
+{% load pp %}
+{% if fees and fees.balances %}
+<section class="section">
+  <div class="section__head"><h2>Fees</h2><a class="small" href="{% url 'fees:statement' who.pk %}">Statement</a></div>
+  <div class="page"><ul class="lines">
+    {% for b in fees.balances %}<li class="line"><span class="icon-tile">{% icon "wallet" %}</span><div class="line__body"><span class="line__title">{% if b.balance > 0 %}{{ b.currency }} {{ b.balance|floatformat:2 }} to pay{% elif b.balance < 0 %}{{ b.currency }} {{ b.balance|floatformat:2|cut:"-" }} in credit{% else %}{{ b.currency }} fully paid{% endif %}</span>{% if b.pending %}<div class="line__meta">{{ b.currency }} {{ b.pending|floatformat:2 }} waiting for the school to confirm</div>{% endif %}</div></li>{% endfor %}
+    {% for d in fees.due %}<li class="line"><span class="icon-tile">{% icon "receipt" %}</span><div class="line__body"><span class="line__title">{{ d.charge.title }}</span><div class="line__meta">{{ d.charge.currency }} {{ d.remaining|floatformat:2 }}, due {{ d.charge.due_date|date:"j M Y" }}</div></div>{% if d.overdue %}<span class="chip chip--red">Overdue</span>{% endif %}</li>{% endfor %}
+  </ul></div>
+  {% if not is_self %}<div class="btn-row section"><a class="btn btn--primary" href="{% url 'fees:pay' who.pk %}">{% icon "banknote" %}Pay or report a payment</a></div>{% endif %}
+</section>
+{% endif %}
+{% if t.lessons %}
+<section class="section">
+  <div class="section__head"><h2>Today's lessons</h2><a class="small" href="{% url 'attendance:timetable' %}{% if not is_self %}?student={{ who.pk }}{% endif %}">Timetable</a></div>
+  <div class="page"><ul class="lines">{% for s in t.lessons %}<li class="line"><div class="lesson__time">{{ s.starts|time:"H:i" }}–{{ s.ends|time:"H:i" }}</div><div class="line__body"><span class="line__title">{{ s.school_class.subject }}</span>{% if s.room %}<div class="line__meta">{{ s.room }}</div>{% endif %}</div></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+{% if t.missing %}
+<section class="section">
+  <div class="section__head"><h2>Not handed in</h2></div>
+  <div class="page page--margin"><ul class="lines">{% for h in t.missing %}<li class="line line--link"><div class="line__margin"><strong>{{ h.due_at|date:"j M" }}</strong>{{ h.school_class.subject }}</div><div class="line__body"><a class="line__title" href="{{ h.get_absolute_url }}">{{ h.title }}</a><div class="line__meta">{{ h.due_at|due_label }}</div></div><span class="chip chip--red">Missing</span></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<section class="section">
+  <div class="section__head"><h2>Due</h2></div>
+  <div class="page page--margin"><ul class="lines">
+  {% for h in t.due %}<li class="line line--link"><div class="line__margin"><strong>{{ h.due_at|date:"j M" }}</strong>{{ h.due_at|date:"D" }}</div><div class="line__body"><a class="line__title" href="{{ h.get_absolute_url }}">{{ h.title }}</a><div class="line__meta">{{ h.school_class.subject }}. {{ h.due_at|due_label }}</div></div>{% icon "chevron-right" %}</li>
+  {% empty %}<li class="empty"><strong>Nothing due</strong>{% if is_self %}Good time for a practice paper.{% else %}No homework waiting.{% endif %}</li>{% endfor %}
+  </ul></div>
+</section>
+{% if t.papers %}
+<section class="section">
+  <div class="section__head"><h2>Mock exams open now</h2></div>
+  <div class="page"><ul class="lines">{% for e in t.papers %}<li class="line line--link"><span class="icon-tile">{% icon "timer" %}</span><div class="line__body"><a class="line__title" href="{{ e.get_absolute_url }}">{{ e.title }}</a><div class="line__meta">{{ e.school_class.subject }}{% if e.closes_at %}, closes {{ e.closes_at|date:"D d M H:i" }}{% endif %}</div></div>{% icon "chevron-right" %}</li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+{% if t.returned or t.results %}
+<section class="section">
+  <div class="section__head"><h2>Marked and returned</h2><a class="small" href="{% url 'assessments:progress' %}{% if not is_self %}?student={{ who.pk }}{% endif %}">Progress</a></div>
+  <div class="page"><ul class="lines">
+  {% for r in t.results %}<li class="line line--link">{% ring r.percent 48 5 %}<div class="line__body"><a class="line__title" href="{{ r.exam.get_absolute_url }}">{{ r.exam.title }}</a><div class="line__meta">{{ r.exam.school_class.subject }}, results released {{ r.exam.released_at|date:"d M" }}{% if r.improvement_comment %}. Teacher's comment{% endif %}</div></div>{% icon "chevron-right" %}</li>{% endfor %}
+  {% for s in t.returned %}<li class="line line--link">{% if s.percent is not None %}{% ring s.percent 48 5 %}{% else %}<span class="icon-tile">{% icon "check" %}</span>{% endif %}<div class="line__body"><a class="line__title" href="{{ s.homework.get_absolute_url }}">{{ s.homework.title }}</a><div class="line__meta">{{ s.homework.school_class.subject }}{% if s.mark is not None %}, {{ s.mark|floatformat:"-1" }}/{{ s.homework.max_mark }}{% endif %}{% if s.teacher_comment %}, with a comment{% endif %}</div></div>{% icon "chevron-right" %}</li>{% endfor %}
+  </ul></div>
+</section>
+{% endif %}

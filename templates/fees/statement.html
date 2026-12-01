@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Fees: {{ student }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:home' %}">{% icon "chevron-left" %}Fees</a>
+<div class="page-head"><div><h1>{{ student }}</h1><p>{% for c in classes %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>
+<div class="btn-row">
+  {% if can_report %}<a class="btn btn--primary" href="{% url 'fees:pay' student.pk %}">{% icon "banknote" %}Pay or report a payment</a>{% endif %}
+  {% if finance %}<a class="btn btn--primary" href="{% url 'fees:record' student.pk %}">{% icon "banknote" %}Record a payment</a><a class="btn" href="{% url 'fees:charge_new' %}?student={{ student.pk }}">{% icon "plus" %}Add a charge</a>{% endif %}
+  <a class="btn" href="{% url 'fees:statement_pdf' student.pk %}">{% icon "file-down" %}Statement (PDF)</a>
+</div></div>
+<div class="stats">{% for b in balances %}<div class="stat"><div class="stat__value">{{ b.currency }} {{ b.balance|floatformat:2 }}</div><div class="stat__label">{% if b.balance > 0 %}Owed{% elif b.balance < 0 %}In credit{% else %}Fully paid{% endif %}. Billed {{ b.charged|floatformat:2 }}, paid {{ b.paid|floatformat:2 }}{% if b.pending %}, {{ b.pending|floatformat:2 }} waiting to be confirmed{% endif %}</div></div>{% empty %}<div class="stat"><div class="stat__value">Nothing billed</div><div class="stat__label">No fees on this account yet.</div></div>{% endfor %}</div>
+{% if due %}
+<section class="section"><div class="section__head"><h2>Still to pay</h2></div>
+  <div class="page page--margin"><ul class="lines">{% for d in due %}<li class="line"><div class="line__margin"><strong>{{ d.charge.due_date|date:"j M" }}</strong>{{ d.charge.due_date|date:"Y" }}</div><div class="line__body"><span class="line__title">{{ d.charge.title }}</span><div class="line__meta">{{ d.charge.get_category_display }}. {{ d.charge.currency }} {{ d.remaining|floatformat:2 }} of {{ d.charge.amount|floatformat:2 }} still to pay</div></div>{% if d.overdue %}<span class="chip chip--red">Overdue</span>{% endif %}</li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<div class="split section">
+  <section>
+    <div class="section__head"><h2>Charges</h2></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Due</th><th scope="col">Item</th><th scope="col">Amount</th>{% if finance %}<th scope="col"></th>{% endif %}</tr></thead><tbody>
+    {% for c in charges %}<tr><td class="nowrap">{{ c.due_date|date:"j M Y" }}</td><td>{{ c.title }}<div class="tiny muted">{{ c.get_category_display }}{% if c.term %}, {{ c.term.name }}{% endif %}{% if c.is_cancelled %}, cancelled{% endif %}</div></td><td class="nowrap">{% if c.is_cancelled %}<s>{{ c.currency }} {{ c.amount|floatformat:2 }}</s>{% else %}{{ c.currency }} {{ c.amount|floatformat:2 }}{% endif %}</td>
+      {% if finance %}<td>{% if not c.is_cancelled %}<form method="post" action="{% url 'fees:charge_cancel' c.pk %}">{% csrf_token %}<button class="btn btn--small btn--danger" data-confirm="Cancel {{ c.title }} for {{ student.first_name }}?">Cancel</button></form>{% endif %}</td>{% endif %}</tr>
+    {% empty %}<tr><td colspan="4">No charges.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section>
+    <div class="section__head"><h2>Payments</h2></div>
+    <div class="page"><ul class="lines">{% for p in payments %}<li class="line line--link"><div class="line__body"><a class="line__title" href="{{ p.get_absolute_url }}">{{ p.currency }} {{ p.amount|floatformat:2 }}</a><div class="line__meta">{{ p.get_method_display }}, {{ p.paid_on|date:"j M Y" }}{% if p.receipt_no %}, {{ p.receipt_label }}{% endif %}</div></div>
+      {% if p.status == "confirmed" %}<span class="chip chip--green">{% icon "check" %}Confirmed</span>{% elif p.status == "pending" %}<span class="chip chip--amber">Waiting</span>{% else %}<span class="chip chip--red">Not confirmed</span>{% endif %}</li>{% empty %}<li class="empty">No payments yet.</li>{% endfor %}</ul></div>
+  </section>
+</div>
+{% endblock %}

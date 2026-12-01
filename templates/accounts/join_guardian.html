@@ -1,0 +1,15 @@
+{% extends "auth_base.html" %}
+{% block title %}Join as a parent or guardian{% endblock %}
+{% block auth %}
+<div class="auth__panel">
+  <a class="crumb" href="{% url 'accounts:join' %}">Back</a>
+  <h1>Create your account</h1>
+  <p class="muted">Next you'll add your child. The school confirms before you can see anything about them.</p>
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+    <button class="btn btn--primary btn--block" type="submit">Create account</button>
+  </form>
+</div>
+<p class="auth__alt">Already have an account? <a href="{% url 'accounts:login' %}?next={% url 'accounts:add_child' %}">Sign in</a></p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Bill students{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'fees:home' %}">{% icon "chevron-left" %}Fees</a>
+<div class="page-head"><div><h1>Bill students</h1><p>School fees, levies, trips, sport and anything else. Each family is notified and sees it on their dashboard.</p></div></div>
+<form class="form panel" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% with field=form.title %}{% include "includes/field.html" %}{% endwith %}
+  {% with field=form.category %}{% include "includes/field.html" %}{% endwith %}
+  <div class="row">{% with field=form.amount %}<div class="grow">{% include "includes/field.html" %}</div>{% endwith %}{% with field=form.currency %}<div>{% include "includes/field.html" %}</div>{% endwith %}</div>
+  {% with field=form.due_date %}{% include "includes/field.html" %}{% endwith %}
+  {% with field=form.term %}{% include "includes/field.html" %}{% endwith %}
+  {% with field=form.notes %}{% include "includes/field.html" %}{% endwith %}
+  <fieldset class="field"><legend>Who pays it</legend><div class="choices">{% for r in form.who %}<label class="choice">{{ r.tag }}<span>{{ r.choice_label }}{% if r.data.value == "student" and picked %}: <strong>{{ picked }}</strong>{% endif %}</span></label>{% endfor %}</div>{{ form.who.errors }}
+    {% if not picked %}<span class="help">To bill one student, open their statement from <a href="{% url 'fees:balances' %}">Balances</a> and choose "Add a charge".</span>{% endif %}</fieldset>
+  {{ form.student }}
+  {% with field=form.school_class %}{% include "includes/field.html" %}{% endwith %}
+  {% with field=form.level %}{% include "includes/field.html" %}{% endwith %}
+  <div><button class="btn btn--primary" type="submit">Add the charge</button></div>
+</form>
+{% endblock %}

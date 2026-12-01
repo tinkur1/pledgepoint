@@ -1,0 +1,96 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}{{ klass.name }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'schools:classes' %}">{% icon "chevron-left" %}Classes</a>
+<div class="page-head">
+  <div>
+    <h1>{{ klass.subject }}</h1>
+    <p>{{ klass.name }}, {{ klass.get_board_display }}, {{ n_students }} student{{ n_students|pluralize }}{% for t in klass.teachers.all %}{% if forloop.first %}, taught by {% endif %}{{ t }}{% if not forloop.last %} and {% endif %}{% endfor %}</p>
+  </div>
+  {% if manage %}
+  <div class="btn-row">
+    <a class="btn" href="{% url 'schools:class_people' klass.pk %}">{% icon "users" %}People{% if pending %} <span class="chip chip--red">{{ pending }} waiting</span>{% endif %}</a>
+    <a class="btn btn--primary" href="{% url 'attendance:register' klass.pk %}">{% icon "calendar-check" %}Register</a>
+    <a class="btn" href="{% url 'assessments:class_results' klass.pk %}">{% icon "trending-up" %}Results</a>
+    <a class="btn" href="{% url 'attendance:class_timetable' klass.pk %}">{% icon "calendar-days" %}Lesson times</a>
+    <a class="btn" href="{% url 'schools:class_topics' klass.pk %}">Topics</a>
+    <a class="btn" href="{% url 'schools:class_edit' klass.pk %}">{% icon "pencil" %}Edit</a>
+  </div>
+  {% endif %}
+</div>
+{% if manage %}
+<div class="panel row row--between">
+  <div><div class="small muted">Class code for students and parents</div><div class="code-box">{{ klass.code }}</div></div>
+  <div><div class="small muted">School code</div><div class="code-box">{{ SCHOOL.code }}</div></div>
+  <p class="small muted grow">Families enter both codes under Join. You approve each request. Or invite by email from People.</p>
+</div>
+{% endif %}
+
+<div class="split section">
+  <div class="stack-l">
+    <section>
+      <div class="section__head"><h2>Homework</h2>{% if manage %}<a class="btn btn--small" href="{% url 'learning:homework_create' klass.pk %}">{% icon "plus" %}Set homework</a>{% endif %}</div>
+      <div class="page page--margin">
+        <ul class="lines">
+        {% for h in homework %}
+          <li class="line line--link">
+            <div class="line__margin"><strong>{{ h.due_at|date:"j M" }}</strong>{{ h.due_at|date:"D" }}</div>
+            <div class="line__body"><a class="line__title" href="{{ h.get_absolute_url }}">{{ h.title }}</a>
+              <div class="line__meta">{{ h.due_at|due_label }}</div></div>
+            <div class="line__end">
+              {% if my_submissions %}{% with s=my_submissions|get_item:h.pk %}
+                {% if s.state == "returned" %}<span class="chip chip--green">{% icon "check" %}Marked{% if s.mark is not None %} {{ s.mark|floatformat:"-1" }}/{{ h.max_mark }}{% endif %}</span>
+                {% elif s %}<span class="chip chip--blue">Handed in</span>
+                {% elif h.is_overdue %}<span class="chip chip--red">Missing</span>{% endif %}
+              {% endwith %}{% elif IS_STUDENT %}{% if h.is_overdue %}<span class="chip chip--red">Missing</span>{% endif %}{% endif %}
+            </div>
+          </li>
+        {% empty %}
+          <li class="empty"><strong>No homework yet</strong>{% if manage %}Set the first piece. Students and their families are notified.{% endif %}</li>
+        {% endfor %}
+        </ul>
+      </div>
+    </section>
+    <section>
+      <div class="section__head"><h2>Mock exams and practice</h2>{% if manage %}<a class="btn btn--small" href="{% url 'assessments:exam_create' klass.pk %}">{% icon "plus" %}New paper</a>{% endif %}</div>
+      <div class="page">
+        <ul class="lines">
+        {% for e in exams %}
+          <li class="line line--link">
+            <span class="icon-tile">{% if e.kind == "practice" %}{% icon "rotate-ccw" %}{% elif e.kind == "term" %}{% icon "graduation-cap" %}{% else %}{% icon "timer" %}{% endif %}</span>
+            <div class="line__body"><a class="line__title" href="{{ e.get_absolute_url }}">{{ e.title }}</a>
+              <div class="line__meta">{{ e.get_kind_display }}{% if e.time_limit_minutes %}, {{ e.time_limit_minutes }} minutes{% endif %}</div></div>
+            <div class="line__end">{% if manage and not e.is_published and e.is_online %}<span class="chip">Draft</span>{% elif e.results_released %}<span class="chip chip--green">Results out</span>{% endif %}</div>
+          </li>
+        {% empty %}
+          <li class="empty"><strong>No papers yet</strong>{% if manage %}Add a practice paper students can take any time, or a class mock.{% endif %}</li>
+        {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+  <aside class="stack-l">
+    <section>
+      <div class="section__head"><h2>Library</h2><a class="small" href="{% url 'learning:library' klass.pk %}">Open library</a></div>
+      <div class="page">
+        <ul class="lines">
+        {% for item in library %}
+          <li class="line"><span class="icon-tile">{% if item.kind == "link" %}{% icon "link" %}{% elif item.kind == "image" %}{% icon "image" %}{% elif item.kind == "video" %}{% icon "video" %}{% elif item.kind == "audio" %}{% icon "file-audio" %}{% else %}{% icon "file-text" %}{% endif %}</span>
+            <div class="line__body"><span class="line__title">{{ item.title }}</span><div class="line__meta">{{ item.created_at|date:"d M" }}</div></div></li>
+        {% empty %}
+          <li class="empty">{% if manage %}Upload notes, past papers you have the rights to share, or links.{% else %}Nothing in the library yet.{% endif %}</li>
+        {% endfor %}
+        </ul>
+      </div>
+    </section>
+    {% if topics %}
+    <section>
+      <div class="section__head"><h2>Topics</h2></div>
+      <div class="row">{% for t in topics %}<span class="chip">{{ t.name }}</span>{% endfor %}</div>
+    </section>
+    {% elif manage %}
+    <section class="panel"><h3>Add your syllabus topics</h3><p class="small muted">Tag questions, homework and library items with topics, and the app can show each student which topics need work.</p><a class="btn btn--small" href="{% url 'schools:class_topics' klass.pk %}">Add topics</a></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

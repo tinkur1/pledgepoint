@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Add your child{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Add your child</h1><p>The school confirms every request, so only real family members can follow a child.</p></div></div>
+<div class="stack-l">
+  <section class="panel">
+    <h2>My child already uses PledgePoint</h2>
+    <p class="muted small">Ask them for the Family code on their Me page.</p>
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="mode" value="code">
+      {% with form=code_form %}{% include "includes/form.html" %}{% endwith %}
+      <div><button class="btn btn--primary" type="submit">Send request</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>My child isn't on PledgePoint yet</h2>
+    <p class="muted small">Use the school code and the class code from your child's teacher. You'll see everything for your child; they can get their own login later.</p>
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="mode" value="new">
+      {% with form=new_form %}{% include "includes/form.html" %}{% endwith %}
+      <div><button class="btn btn--primary" type="submit">Add child and send request</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

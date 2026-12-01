@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Set homework{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{{ klass.get_absolute_url }}">{% icon "chevron-left" %}{{ klass.name }}</a>
+<div class="page-head"><div><h1>Set homework</h1><p>{{ klass.name }}. Students and everyone in their Family Circle are notified.</p></div></div>
+<form class="form panel" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "includes/form.html" %}
+  <div class="btn-row"><button class="btn btn--primary" type="submit">Set homework</button><a class="btn" href="{{ klass.get_absolute_url }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}{% load pp %}
+{% block title %}Join your school{% endblock %}
+{% block auth %}
+<div class="auth__panel stack">
+  <h1>Join your school</h1>
+  <p class="muted">Got an email invitation? Open the link in it instead. Otherwise, ask the school for its codes and choose who you are:</p>
+  <ul class="lines">
+    <li class="line line--link"><span class="icon-tile">{% icon "graduation-cap" %}</span><div class="line__body"><a class="line__title" href="{% url 'accounts:join_student' %}">I'm a student</a><div class="line__meta">You'll need the school code and your class code.</div></div>{% icon "chevron-right" %}</li>
+    <li class="line line--link"><span class="icon-tile">{% icon "users" %}</span><div class="line__body"><a class="line__title" href="{% url 'accounts:join_guardian' %}">I'm a parent or guardian</a><div class="line__meta">Follow your child's homework, results and school notices.</div></div>{% icon "chevron-right" %}</li>
+  </ul>
+  <p class="small muted">Your request goes to the teacher or school for approval before you can see anything.</p>
+</div>
+<p class="auth__alt">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}

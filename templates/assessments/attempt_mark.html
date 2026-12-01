@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Mark written answers{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'learning:marking' %}">{% icon "chevron-left" %}Marking</a>
+<div class="page-head"><div><h1>{{ attempt.student }}</h1><p>{{ attempt.exam.title }}. Multiple-choice and short answers are already marked: {{ attempt.score|floatformat:"-1" }} so far.</p></div></div>
+{% if errors %}<div class="form-errors" role="alert">{{ errors|join:" " }}</div>{% endif %}
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% for a in written %}
+  <div class="panel stack">
+    <div class="q__num">Question {{ a.question.order }}, {{ a.question.marks }} mark{{ a.question.marks|pluralize }}</div>
+    <div class="q__prompt">{{ a.question.prompt }}</div>
+    <div class="panel panel--quiet">{{ a.text|default:"No answer"|linebreaksbr }}</div>
+    <div class="row"><div class="field"><label for="a{{ a.pk }}">Mark (0 to {{ a.question.marks }})</label><input id="a{{ a.pk }}" type="number" name="a{{ a.pk }}" min="0" max="{{ a.question.marks }}" step="0.5" value="{{ a.awarded|default_if_none:'' }}"></div></div>
+    <div class="field"><label for="f{{ a.pk }}">Feedback <span class="muted light">(optional)</span></label><textarea id="f{{ a.pk }}" name="f{{ a.pk }}" rows="2">{{ a.feedback }}</textarea></div>
+  </div>
+  {% endfor %}
+  <div><button class="btn btn--primary" type="submit">Save marks</button></div>
+</form>
+{% endblock %}

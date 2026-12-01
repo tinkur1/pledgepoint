@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Classes</h1>{% if IS_GUARDIAN and not IS_STAFF %}<p>Your children's classes.</p>{% endif %}</div>
+  {% if can_create %}<a class="btn btn--primary" href="{% url 'schools:class_create' %}">{% icon "plus" %}New class</a>{% endif %}
+</div>
+{% if classes %}
+<div class="grid">
+  {% for c in classes %}
+  <a class="class-tile" href="{{ c.get_absolute_url }}">
+    <div><div class="class-tile__subject">{{ c.subject }}</div><div class="class-tile__meta">{{ c.name }}</div></div>
+    <div class="class-tile__foot">
+      <span class="chip">{{ c.level }}</span><span class="chip">{{ c.get_board_display }}</span>
+      <span class="chip">{% icon "users" %}{{ c.n_students }}</span>
+    </div>
+    <div class="class-tile__meta">{% for t in c.teachers.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% empty %}No teacher yet{% endfor %}</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="page"><div class="empty"><strong>No classes yet</strong>{% if can_create %}Create a class, then share its code or invite students by email.{% elif IS_STUDENT %}When your teacher approves your request, the class appears here.{% else %}Classes appear here once the school approves your request.{% endif %}</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Messages{% endblock %}
+{% block content_class %} content--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Messages</h1><p>Private conversations between teachers and families about one student.</p></div>
+{% if IS_GUARDIAN %}<a class="btn btn--primary" href="{% url 'comms:thread_create' %}">{% icon "message-circle" %}Message a teacher</a>{% endif %}</div>
+<div class="page"><ul class="lines">
+{% for t in threads %}<li class="line line--link">{% avatar t.student %}<div class="line__body"><a class="line__title" href="{{ t.get_absolute_url }}">{{ t.subject }}</a><div class="line__meta">About {{ t.student }}, {{ t.updated_at|date:"d M H:i" }}</div></div>
+<div class="line__end">{% if t.unread %}<span class="chip chip--red">{{ t.unread }} new</span>{% endif %}</div></li>
+{% empty %}<li class="empty"><strong>No messages</strong>{% if IS_STAFF %}Start one from a student's page.{% else %}Message your child's teacher any time.{% endif %}</li>{% endfor %}
+</ul></div>
+{% endblock %}

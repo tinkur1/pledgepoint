@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load pp %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+{% if kids|length > 1 %}<nav class="kids" aria-label="Choose a child">{% for k in kids %}<a class="kid" href="?student={{ k.pk }}"{% if who.pk == k.pk %} aria-current="true"{% endif %}>{% avatar k "sm" %}{{ k.first_name }}</a>{% endfor %}</nav>{% endif %}
+<div class="page-head"><div><h1>{% if who and who != request.user %}{{ who.first_name }}'s timetable{% else %}Timetable{% endif %}</h1><p>The week's lessons.</p></div></div>
+<div class="week">
+{% for label, slots in week %}
+  <section class="week__day{% if label == today_label %} week__day--today{% endif %}">
+    <h2>{{ label }}{% if label == today_label %} <span class="chip chip--red">Today</span>{% endif %}</h2>
+    {% for s in slots %}<div class="lesson"><div class="lesson__time">{{ s.starts|time:"H:i" }}–{{ s.ends|time:"H:i" }}</div><div><div class="lesson__subject">{{ s.school_class.subject }}</div><div class="tiny muted">{{ s.school_class.name }}{% if s.room %}, {{ s.room }}{% endif %}</div></div></div>
+    {% empty %}<p class="small muted">No lessons</p>{% endfor %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}
